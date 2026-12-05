@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+api/src/generated/
+# Flutter
+app/.dart_tool/
+app/build/
+.DS_Store
+*.tsbuildinfo
