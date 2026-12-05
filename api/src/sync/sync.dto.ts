@@ -1,5 +1,11 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsDateString, IsOptional, ValidateNested } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsOptional,
+  ValidateNested,
+} from 'class-validator';
 import { RegistrarAbonoDto, RegistrarVisitaDto } from '../abonos/abonos.dto.js';
 
 export class BajadaDto {
@@ -8,9 +14,15 @@ export class BajadaDto {
 }
 
 export class SubidaDto {
-  @IsArray() @ArrayMaxSize(500) @ValidateNested({ each: true }) @Type(() => RegistrarAbonoDto)
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => RegistrarAbonoDto)
   abonos: RegistrarAbonoDto[] = [];
 
-  @IsArray() @ArrayMaxSize(500) @ValidateNested({ each: true }) @Type(() => RegistrarVisitaDto)
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => RegistrarVisitaDto)
   visitas: RegistrarVisitaDto[] = [];
 }

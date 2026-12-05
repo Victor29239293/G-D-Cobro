@@ -71,9 +71,10 @@ model Usuario {
   actualizadoEn DateTime       @updatedAt @map("actualizado_en")
 
   cobrador        Cobrador?
-  abonosAnulados  Abono[]     @relation("AbonoAnuladoPor")
-  creditosCreados Credito[]   @relation("CreditoCreadoPor")
+  abonosAnulados  Abono[]       @relation("AbonoAnuladoPor")
+  creditosCreados Credito[]     @relation("CreditoCreadoPor")
   auditorias      Auditoria[]
+  entregaCajas    EntregaCaja[]
 
   @@map("usuario")
 }
@@ -91,11 +92,12 @@ model Cobrador {
   creadoEn      DateTime @default(now()) @map("creado_en")
   actualizadoEn DateTime @updatedAt @map("actualizado_en")
 
-  usuario  Usuario   @relation(fields: [usuarioId], references: [id])
-  ruta     Ruta?     @relation(fields: [rutaId], references: [id])
+  usuario  Usuario       @relation(fields: [usuarioId], references: [id])
+  ruta     Ruta?         @relation(fields: [rutaId], references: [id])
   creditos Credito[]
   abonos   Abono[]
   visitas  Visita[]
+  entregas EntregaCaja[]
 
   @@map("cobrador")
 }
@@ -314,4 +316,24 @@ model Auditoria {
 
   @@index([entidad, entidadId])
   @@map("auditoria")
+}
+
+/// Cuadre de caja: lo que el cobrador entrega al final del día frente a lo cobrado.
+model EntregaCaja {
+  id                 String   @id @default(uuid()) @db.Uuid
+  cobradorId         String   @map("cobrador_id") @db.Uuid
+  fecha              DateTime @db.Date
+  totalEfectivo      Decimal  @map("total_efectivo") @db.Decimal(12, 2)
+  totalTransferencia Decimal  @map("total_transferencia") @db.Decimal(12, 2)
+  efectivoEntregado  Decimal  @map("efectivo_entregado") @db.Decimal(12, 2)
+  diferencia         Decimal  @db.Decimal(12, 2)
+  observacion        String?
+  recibidoPorId      String   @map("recibido_por_id") @db.Uuid
+  creadoEn           DateTime @default(now()) @map("creado_en")
+
+  cobrador    Cobrador @relation(fields: [cobradorId], references: [id])
+  recibidoPor Usuario  @relation(fields: [recibidoPorId], references: [id])
+
+  @@unique([cobradorId, fecha])
+  @@map("entrega_caja")
 }

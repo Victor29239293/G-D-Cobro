@@ -5,7 +5,7 @@ Sistema de créditos y cobranza para reemplazar las cartillas de papel del almac
 | Carpeta | Qué es | Estado |
 | --- | --- | --- |
 | `api/` | API en NestJS 12 + Prisma 7 + PostgreSQL | Fase 1: modelo de datos y API base |
-| `web/` | Web de la secretaría en React | Pendiente (fase 1) |
+| `web/` | Web de la secretaría en React + MUI | Clientes, créditos, cartilla, cuadre de caja, carga inicial |
 | `app/` | App de cobradores en Flutter, sin conexión con sincronización | Pendiente (fase 2) |
 
 ## Arrancar en local
@@ -20,6 +20,10 @@ npm install                     # también genera el cliente de Prisma
 npm run db:migrate              # crea las tablas
 npm run db:seed                 # admin, secretaria, 3 rutas y 3 cobradores de prueba
 npm run start:dev               # http://localhost:3000/api/salud
+
+cd ../web
+npm install
+npm run dev                     # http://localhost:5173
 ```
 
 Usuarios de prueba: `admin` / `admin123`, `secretaria` / `secre123`, `cobrador1..3` / `cobra123`.

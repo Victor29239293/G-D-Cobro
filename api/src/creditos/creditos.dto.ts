@@ -31,7 +31,10 @@ export class CrearCreditoDto {
   @IsEnum(Frecuencia) frecuencia: Frecuencia;
   @IsOptional() @IsUUID() cobradorId?: string;
   @IsOptional() @IsString() observacion?: string;
-  @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => DetalleCreditoDto) detalles: DetalleCreditoDto[];
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => DetalleCreditoDto)
+  detalles: DetalleCreditoDto[];
 }
 
 export class CambiarFrecuenciaDto {

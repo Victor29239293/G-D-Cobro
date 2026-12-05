@@ -1,5 +1,17 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
-import { Roles, UsuarioActual, type UsuarioSesion } from '../auth/decoradores.js';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import {
+  Roles,
+  UsuarioActual,
+  type UsuarioSesion,
+} from '../auth/decoradores.js';
 import { ActualizarUsuarioDto, CrearUsuarioDto } from './usuarios.dto.js';
 import { UsuariosService } from './usuarios.service.js';
 
@@ -19,7 +31,11 @@ export class UsuariosController {
   }
 
   @Patch(':id')
-  actualizar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarUsuarioDto, @UsuarioActual() u: UsuarioSesion) {
+  actualizar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ActualizarUsuarioDto,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
     return this.usuarios.actualizar(id, dto, u.sub);
   }
 }

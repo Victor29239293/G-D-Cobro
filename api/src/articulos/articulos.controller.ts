@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Injectable, Module, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Injectable,
+  Module,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { PartialType } from '@nestjs/mapped-types';
 import { IsNumberString, IsOptional, IsString } from 'class-validator';
 import { Roles } from '../auth/decoradores.js';
@@ -58,7 +69,10 @@ export class ArticulosController {
   }
 
   @Patch(':id')
-  actualizar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarArticuloDto) {
+  actualizar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ActualizarArticuloDto,
+  ) {
     return this.articulos.actualizar(id, dto);
   }
 }

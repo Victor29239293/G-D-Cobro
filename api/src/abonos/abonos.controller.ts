@@ -1,7 +1,24 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { IsDateString } from 'class-validator';
-import { Roles, UsuarioActual, type UsuarioSesion } from '../auth/decoradores.js';
-import { AnularAbonoDto, BuscarAbonosDto, RegistrarAbonoDto, RegistrarVisitaDto } from './abonos.dto.js';
+import {
+  Roles,
+  UsuarioActual,
+  type UsuarioSesion,
+} from '../auth/decoradores.js';
+import {
+  AnularAbonoDto,
+  BuscarAbonosDto,
+  RegistrarAbonoDto,
+  RegistrarVisitaDto,
+} from './abonos.dto.js';
 import { AbonosService } from './abonos.service.js';
 
 class FechaDto {
@@ -29,13 +46,20 @@ export class AbonosController {
 
   @Post('abonos/:id/anular')
   @Roles('ADMINISTRADOR', 'SECRETARIA')
-  anular(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AnularAbonoDto, @UsuarioActual() u: UsuarioSesion) {
+  anular(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AnularAbonoDto,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
     return this.abonos.anular(id, dto.motivo, u);
   }
 
   @Post('visitas')
   @Roles('COBRADOR')
-  registrarVisita(@Body() dto: RegistrarVisitaDto, @UsuarioActual() u: UsuarioSesion) {
+  registrarVisita(
+    @Body() dto: RegistrarVisitaDto,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
     return this.abonos.registrarVisita(dto, u);
   }
 }

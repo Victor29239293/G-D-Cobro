@@ -1,11 +1,22 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, IsUUID, Matches, MinLength, ValidateNested } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 import { EstadoRegistro, Rol } from '../generated/prisma/enums.js';
 
 export class DatosCobradorDto {
   @IsString() cedula: string;
   @IsOptional() @IsString() telefono?: string;
-  @Matches(/^[A-Z0-9]{1,6}$/, { message: 'El prefijo de recibo debe tener de 1 a 6 letras mayúsculas o números' })
+  @Matches(/^[A-Z0-9]{1,6}$/, {
+    message:
+      'El prefijo de recibo debe tener de 1 a 6 letras mayúsculas o números',
+  })
   prefijoRecibo: string;
   @IsOptional() @IsUUID() rutaId?: string;
 }
@@ -15,7 +26,10 @@ export class CrearUsuarioDto {
   @IsString() @Matches(/^[a-z0-9._-]{3,30}$/) usuario: string;
   @IsString() @MinLength(6) clave: string;
   @IsEnum(Rol) rol: Rol;
-  @IsOptional() @ValidateNested() @Type(() => DatosCobradorDto) cobrador?: DatosCobradorDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DatosCobradorDto)
+  cobrador?: DatosCobradorDto;
 }
 
 export class ActualizarUsuarioDto {

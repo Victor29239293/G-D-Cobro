@@ -1,4 +1,14 @@
-import { IsDateString, IsEnum, IsLatitude, IsLongitude, IsNumberString, IsOptional, IsString, IsUUID, MinLength } from 'class-validator';
+import {
+  IsDateString,
+  IsEnum,
+  IsLatitude,
+  IsLongitude,
+  IsNumberString,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MinLength,
+} from 'class-validator';
 import { FormaPago, ResultadoVisita } from '../generated/prisma/enums.js';
 
 export class RegistrarAbonoDto {

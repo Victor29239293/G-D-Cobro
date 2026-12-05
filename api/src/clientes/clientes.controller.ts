@@ -1,6 +1,23 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { Roles, UsuarioActual, type UsuarioSesion } from '../auth/decoradores.js';
-import { ActualizarClienteDto, BuscarClientesDto, CrearClienteDto } from './clientes.dto.js';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  Roles,
+  UsuarioActual,
+  type UsuarioSesion,
+} from '../auth/decoradores.js';
+import {
+  ActualizarClienteDto,
+  BuscarClientesDto,
+  CrearClienteDto,
+} from './clientes.dto.js';
 import { ClientesService } from './clientes.service.js';
 
 @Controller('clientes')
@@ -13,7 +30,10 @@ export class ClientesController {
   }
 
   @Get(':id')
-  obtener(@Param('id', ParseUUIDPipe) id: string, @UsuarioActual() u: UsuarioSesion) {
+  obtener(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
     return this.clientes.obtener(id, u);
   }
 
@@ -25,7 +45,10 @@ export class ClientesController {
 
   @Patch(':id')
   @Roles('ADMINISTRADOR', 'SECRETARIA')
-  actualizar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarClienteDto) {
+  actualizar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ActualizarClienteDto,
+  ) {
     return this.clientes.actualizar(id, dto);
   }
 }

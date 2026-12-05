@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { AuditoriaService } from '../comun/auditoria.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -22,12 +26,17 @@ export class UsuariosService {
   ) {}
 
   listar() {
-    return this.prisma.usuario.findMany({ select: seleccion, orderBy: { nombre: 'asc' } });
+    return this.prisma.usuario.findMany({
+      select: seleccion,
+      orderBy: { nombre: 'asc' },
+    });
   }
 
   async crear(dto: CrearUsuarioDto, autorId: string) {
     if (dto.rol === 'COBRADOR' && !dto.cobrador) {
-      throw new BadRequestException('Un cobrador necesita cédula y prefijo de recibo');
+      throw new BadRequestException(
+        'Un cobrador necesita cédula y prefijo de recibo',
+      );
     }
     const usuario = await this.prisma.usuario.create({
       data: {
@@ -35,16 +44,27 @@ export class UsuariosService {
         usuario: dto.usuario,
         claveHash: await bcrypt.hash(dto.clave, 10),
         rol: dto.rol,
-        cobrador: dto.rol === 'COBRADOR' && dto.cobrador ? { create: dto.cobrador } : undefined,
+        cobrador:
+          dto.rol === 'COBRADOR' && dto.cobrador
+            ? { create: dto.cobrador }
+            : undefined,
       },
       select: seleccion,
     });
-    await this.auditoria.registrar({ usuarioId: autorId, entidad: 'usuario', entidadId: usuario.id, accion: 'crear' });
+    await this.auditoria.registrar({
+      usuarioId: autorId,
+      entidad: 'usuario',
+      entidadId: usuario.id,
+      accion: 'crear',
+    });
     return usuario;
   }
 
   async actualizar(id: string, dto: ActualizarUsuarioDto, autorId: string) {
-    const actual = await this.prisma.usuario.findUnique({ where: { id }, include: { cobrador: true } });
+    const actual = await this.prisma.usuario.findUnique({
+      where: { id },
+      include: { cobrador: true },
+    });
     if (!actual) throw new NotFoundException('Usuario no encontrado');
     const usuario = await this.prisma.usuario.update({
       where: { id },
@@ -53,7 +73,8 @@ export class UsuariosService {
         estado: dto.estado,
         claveHash: dto.clave ? await bcrypt.hash(dto.clave, 10) : undefined,
         cobrador:
-          actual.cobrador && (dto.rutaId !== undefined || dto.telefono !== undefined)
+          actual.cobrador &&
+          (dto.rutaId !== undefined || dto.telefono !== undefined)
             ? { update: { rutaId: dto.rutaId, telefono: dto.telefono } }
             : undefined,
       },

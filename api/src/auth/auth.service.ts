@@ -16,7 +16,10 @@ export class AuthService {
       where: { usuario },
       include: { cobrador: true },
     });
-    const valido = encontrado && encontrado.estado === 'ACTIVO' && (await bcrypt.compare(clave, encontrado.claveHash));
+    const valido =
+      encontrado &&
+      encontrado.estado === 'ACTIVO' &&
+      (await bcrypt.compare(clave, encontrado.claveHash));
     if (!valido) throw new UnauthorizedException('Usuario o clave incorrectos');
 
     const sesion: UsuarioSesion = {
@@ -28,7 +31,12 @@ export class AuthService {
     };
     return {
       accessToken: await this.jwt.signAsync(sesion),
-      usuario: { id: encontrado.id, nombre: encontrado.nombre, rol: encontrado.rol, cobrador: encontrado.cobrador },
+      usuario: {
+        id: encontrado.id,
+        nombre: encontrado.nombre,
+        rol: encontrado.rol,
+        cobrador: encontrado.cobrador,
+      },
     };
   }
 }

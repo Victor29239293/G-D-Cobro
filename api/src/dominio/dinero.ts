@@ -4,11 +4,17 @@
  */
 export type Centavos = number;
 
-export function aCentavos(valor: string | number | { toString(): string }): Centavos {
+export function aCentavos(
+  valor: string | number | { toString(): string },
+): Centavos {
   const texto = typeof valor === 'number' ? valor.toFixed(2) : valor.toString();
   const negativo = texto.trim().startsWith('-');
   const [entero, decimales = ''] = texto.trim().replace('-', '').split('.');
-  if (!/^\d+$/.test(entero) || !/^\d*$/.test(decimales) || decimales.length > 2) {
+  if (
+    !/^\d+$/.test(entero) ||
+    !/^\d*$/.test(decimales) ||
+    decimales.length > 2
+  ) {
     throw new Error(`Valor monetario inválido: ${texto}`);
   }
   const centavos = Number(entero) * 100 + Number(decimales.padEnd(2, '0'));

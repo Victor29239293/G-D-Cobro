@@ -4,6 +4,12 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 export function configurar<T extends INestApplication>(app: T): T {
   app.setGlobalPrefix('api');
   app.enableCors();
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
   return app;
 }

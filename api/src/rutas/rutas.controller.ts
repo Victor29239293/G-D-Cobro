@@ -1,6 +1,19 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { Roles } from '../auth/decoradores.js';
-import { ActualizarRutaDto, ActualizarSectorDto, CrearRutaDto, CrearSectorDto } from './rutas.dto.js';
+import {
+  ActualizarRutaDto,
+  ActualizarSectorDto,
+  CrearRutaDto,
+  CrearSectorDto,
+} from './rutas.dto.js';
 import { RutasService } from './rutas.service.js';
 
 @Controller()
@@ -19,7 +32,10 @@ export class RutasController {
   }
 
   @Patch('rutas/:id')
-  actualizar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarRutaDto) {
+  actualizar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ActualizarRutaDto,
+  ) {
     return this.rutas.actualizar(id, dto);
   }
 
@@ -29,7 +45,10 @@ export class RutasController {
   }
 
   @Patch('sectores/:id')
-  actualizarSector(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarSectorDto) {
+  actualizarSector(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ActualizarSectorDto,
+  ) {
     return this.rutas.actualizarSector(id, dto);
   }
 }

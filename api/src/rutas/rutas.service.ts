@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ActualizarRutaDto, ActualizarSectorDto, CrearRutaDto, CrearSectorDto } from './rutas.dto.js';
+import {
+  ActualizarRutaDto,
+  ActualizarSectorDto,
+  CrearRutaDto,
+  CrearSectorDto,
+} from './rutas.dto.js';
 
 @Injectable()
 export class RutasService {
@@ -11,7 +16,9 @@ export class RutasService {
       orderBy: { nombre: 'asc' },
       include: {
         sectores: { orderBy: { orden: 'asc' } },
-        cobradores: { include: { usuario: { select: { id: true, nombre: true } } } },
+        cobradores: {
+          include: { usuario: { select: { id: true, nombre: true } } },
+        },
       },
     });
   }
