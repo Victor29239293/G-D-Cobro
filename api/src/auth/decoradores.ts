@@ -1,4 +1,8 @@
-import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+import {
+  createParamDecorator,
+  ExecutionContext,
+  SetMetadata,
+} from '@nestjs/common';
 import type { Rol } from '../generated/prisma/enums.js';
 
 export interface UsuarioSesion {
@@ -19,5 +23,6 @@ export const Publico = () => SetMetadata(ES_PUBLICO, true);
 export const Roles = (...roles: Rol[]) => SetMetadata(ROLES, roles);
 
 export const UsuarioActual = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext): UsuarioSesion => ctx.switchToHttp().getRequest().usuario,
+  (_: unknown, ctx: ExecutionContext): UsuarioSesion =>
+    ctx.switchToHttp().getRequest().usuario,
 );

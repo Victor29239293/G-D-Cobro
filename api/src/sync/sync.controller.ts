@@ -1,6 +1,18 @@
-import { Body, Controller, Get, HttpCode, Module, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Module,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { AbonosModule } from '../abonos/abonos.module.js';
-import { Roles, UsuarioActual, type UsuarioSesion } from '../auth/decoradores.js';
+import {
+  Roles,
+  UsuarioActual,
+  type UsuarioSesion,
+} from '../auth/decoradores.js';
 import { BajadaDto, SubidaDto } from './sync.dto.js';
 import { SyncService } from './sync.service.js';
 
@@ -21,5 +33,9 @@ export class SyncController {
   }
 }
 
-@Module({ imports: [AbonosModule], controllers: [SyncController], providers: [SyncService] })
+@Module({
+  imports: [AbonosModule],
+  controllers: [SyncController],
+  providers: [SyncService],
+})
 export class SyncModule {}

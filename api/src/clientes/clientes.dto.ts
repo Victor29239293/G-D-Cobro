@@ -1,10 +1,21 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { IsEnum, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
+import {
+  IsEnum,
+  IsLatitude,
+  IsLongitude,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+} from 'class-validator';
 import { EstadoRegistro } from '../generated/prisma/enums.js';
 import { PaginacionDto } from '../comun/paginacion.js';
 
 export class CrearClienteDto {
-  @Matches(/^\d{10}(\d{3})?$/, { message: 'La cédula debe tener 10 dígitos (o 13 si es RUC)' }) cedula: string;
+  @Matches(/^\d{10}(\d{3})?$/, {
+    message: 'La cédula debe tener 10 dígitos (o 13 si es RUC)',
+  })
+  cedula: string;
   @IsString() nombres: string;
   @IsString() apellidos: string;
   @IsOptional() @IsString() telefono?: string;

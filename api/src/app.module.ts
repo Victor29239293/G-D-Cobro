@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AbonosModule } from './abonos/abonos.module.js';
 import { AppController } from './app.controller.js';
+import { ConsultasModule } from './auditoria/auditoria.module.js';
+import { CajaModule } from './caja/caja.module.js';
+import { ImportacionModule } from './importacion/importacion.module.js';
 import { ArticulosModule } from './articulos/articulos.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ClientesModule } from './clientes/clientes.module.js';
@@ -25,6 +28,9 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     CreditosModule,
     AbonosModule,
     SyncModule,
+    CajaModule,
+    ImportacionModule,
+    ConsultasModule,
   ],
   controllers: [AppController],
 })

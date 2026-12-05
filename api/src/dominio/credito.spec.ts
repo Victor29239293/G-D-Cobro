@@ -45,9 +45,27 @@ describe('valorPorVisita', () => {
 
 describe('aplicarAbono', () => {
   const cuotas = [
-    { id: 'c2', numero: 2, fechaVencimiento: d('2026-03-31'), valor: 4000, valorPagado: 0 },
-    { id: 'c1', numero: 1, fechaVencimiento: d('2026-02-28'), valor: 4000, valorPagado: 3000 },
-    { id: 'c3', numero: 3, fechaVencimiento: d('2026-04-30'), valor: 4000, valorPagado: 0 },
+    {
+      id: 'c2',
+      numero: 2,
+      fechaVencimiento: d('2026-03-31'),
+      valor: 4000,
+      valorPagado: 0,
+    },
+    {
+      id: 'c1',
+      numero: 1,
+      fechaVencimiento: d('2026-02-28'),
+      valor: 4000,
+      valorPagado: 3000,
+    },
+    {
+      id: 'c3',
+      numero: 3,
+      fechaVencimiento: d('2026-04-30'),
+      valor: 4000,
+      valorPagado: 0,
+    },
   ];
 
   it('aplica primero a la cuota más antigua', () => {
@@ -58,7 +76,9 @@ describe('aplicarAbono', () => {
   });
 
   it('un abono semanal de $10 queda como parcial en la cuota correcta', () => {
-    expect(aplicarAbono(cuotas, 1000)).toEqual([{ cuotaId: 'c1', monto: 1000 }]);
+    expect(aplicarAbono(cuotas, 1000)).toEqual([
+      { cuotaId: 'c1', monto: 1000 },
+    ]);
   });
 
   it('rechaza abonos mayores al saldo o no positivos', () => {
@@ -86,6 +106,9 @@ describe('atrasos', () => {
   });
 
   it('calcula lo atrasado y lo que falta del mes actual', () => {
-    expect(faltaParaEstarAlDia(cuotas, d('2026-04-10'))).toEqual({ atrasado: 1000, faltaMesActual: 3000 });
+    expect(faltaParaEstarAlDia(cuotas, d('2026-04-10'))).toEqual({
+      atrasado: 1000,
+      faltaMesActual: 3000,
+    });
   });
 });

@@ -1,6 +1,23 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { Roles, UsuarioActual, type UsuarioSesion } from '../auth/decoradores.js';
-import { BuscarCreditosDto, CambiarFrecuenciaDto, CrearCreditoDto } from './creditos.dto.js';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  Roles,
+  UsuarioActual,
+  type UsuarioSesion,
+} from '../auth/decoradores.js';
+import {
+  BuscarCreditosDto,
+  CambiarFrecuenciaDto,
+  CrearCreditoDto,
+} from './creditos.dto.js';
 import { CreditosService } from './creditos.service.js';
 
 @Controller('creditos')
@@ -13,7 +30,10 @@ export class CreditosController {
   }
 
   @Get(':id')
-  cartilla(@Param('id', ParseUUIDPipe) id: string, @UsuarioActual() u: UsuarioSesion) {
+  cartilla(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
     return this.creditos.cartilla(id, u);
   }
 

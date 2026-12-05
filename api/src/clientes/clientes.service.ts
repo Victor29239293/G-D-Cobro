@@ -4,7 +4,11 @@ import { ambitoClientes } from '../comun/ambito.js';
 import { paginar } from '../comun/paginacion.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ActualizarClienteDto, BuscarClientesDto, CrearClienteDto } from './clientes.dto.js';
+import {
+  ActualizarClienteDto,
+  BuscarClientesDto,
+  CrearClienteDto,
+} from './clientes.dto.js';
 
 @Injectable()
 export class ClientesService {
@@ -31,7 +35,9 @@ export class ClientesService {
       this.prisma.cliente.count({ where }),
       this.prisma.cliente.findMany({
         where,
-        include: { sector: { include: { ruta: { select: { id: true, nombre: true } } } } },
+        include: {
+          sector: { include: { ruta: { select: { id: true, nombre: true } } } },
+        },
         orderBy: [{ apellidos: 'asc' }, { nombres: 'asc' }],
         ...paginar(f),
       }),

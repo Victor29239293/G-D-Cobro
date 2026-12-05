@@ -9,7 +9,13 @@ export class AuditoriaService {
   constructor(private readonly prisma: PrismaService) {}
 
   registrar(
-    datos: { usuarioId?: string; entidad: string; entidadId: string; accion: string; datos?: unknown },
+    datos: {
+      usuarioId?: string;
+      entidad: string;
+      entidadId: string;
+      accion: string;
+      datos?: unknown;
+    },
     tx: Tx = this.prisma,
   ) {
     return tx.auditoria.create({
@@ -18,7 +24,12 @@ export class AuditoriaService {
         entidad: datos.entidad,
         entidadId: datos.entidadId,
         accion: datos.accion,
-        datos: datos.datos === undefined ? undefined : (JSON.parse(JSON.stringify(datos.datos)) as Prisma.InputJsonValue),
+        datos:
+          datos.datos === undefined
+            ? undefined
+            : (JSON.parse(
+                JSON.stringify(datos.datos),
+              ) as Prisma.InputJsonValue),
       },
     });
   }
