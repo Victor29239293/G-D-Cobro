@@ -138,4 +138,27 @@ describe('Flujo de cobro (e2e)', () => {
     expect(cartilla.saldo).toBe('480');
     expect(cartilla.cuotas[0].valorPagado).toBe('0');
   });
+
+  it('un cobrador desactivado en la web ya no puede sincronizar', async () => {
+    const admin = { Authorization: `Bearer ${await login('admin', 'admin123')}` };
+    const sufijo = String(Date.now()).slice(-6);
+    const rutas = (await http().get('/api/rutas').set(admin).expect(200)).body;
+    const nuevo = (
+      await http()
+        .post('/api/usuarios')
+        .set(admin)
+        .send({
+          nombre: 'Temporal',
+          usuario: `temp${sufijo}`,
+          clave: 'clave123',
+          rol: 'COBRADOR',
+          cobrador: { cedula: `11${sufijo}00`, prefijoRecibo: `T${sufijo.slice(-4)}`, rutaId: rutas[0].id },
+        })
+        .expect(201)
+    ).body;
+    const token = { Authorization: `Bearer ${await login(`temp${sufijo}`, 'clave123')}` };
+    await http().get('/api/sync/bajada').set(token).expect(200);
+    await http().patch(`/api/usuarios/${nuevo.id}`).set(admin).send({ estado: 'INACTIVO' }).expect(200);
+    await http().get('/api/sync/bajada').set(token).expect(401);
+  });
 });
