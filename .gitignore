@@ -8,3 +8,4 @@ api/src/generated/
 app/.dart_tool/
 app/build/
 .DS_Store
+*.tsbuildinfo
