@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { AbonosService } from '../abonos/abonos.service.js';
 import type { UsuarioSesion } from '../auth/decoradores.js';
 import { ambitoClientes } from '../comun/ambito.js';
@@ -25,6 +25,7 @@ export class SyncService {
    * `servidorHora` se guarda en el teléfono y se envía como `desde` la próxima vez.
    */
   async bajada(usuario: UsuarioSesion, desde?: string) {
+    await this.verificarActivo(usuario);
     const servidorHora = new Date();
     const cambio = desde ? { actualizadoEn: { gt: new Date(desde) } } : {};
     const clientes = ambitoClientes(usuario);
@@ -79,6 +80,7 @@ export class SyncService {
 
   /** Subida: procesa la cola del teléfono en orden; cada item es idempotente por su UUID. */
   async subida(dto: SubidaDto, usuario: UsuarioSesion) {
+    await this.verificarActivo(usuario);
     const abonos: ResultadoItem[] = [];
     for (const abono of dto.abonos) {
       abonos.push(
@@ -106,6 +108,16 @@ export class SyncService {
       visitas,
       creditos,
     };
+  }
+
+  /** Un cobrador desactivado en la web deja de sincronizar aunque su token siga vigente. */
+  private async verificarActivo(usuario: UsuarioSesion) {
+    const u = await this.prisma.usuario.findUnique({
+      where: { id: usuario.sub },
+      select: { estado: true },
+    });
+    if (u?.estado !== 'ACTIVO')
+      throw new UnauthorizedException('Usuario desactivado');
   }
 
   private async procesar(

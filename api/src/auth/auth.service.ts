@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -9,6 +10,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly config: ConfigService,
   ) {}
 
   async login(usuario: string, clave: string) {
@@ -30,7 +32,13 @@ export class AuthService {
       rutaId: encontrado.cobrador?.rutaId ?? null,
     };
     return {
-      accessToken: await this.jwt.signAsync(sesion),
+      // El cobrador trabaja días sin señal: su sesión dura más (desactivarlo en la web la corta en la próxima sincronización).
+      accessToken: await this.jwt.signAsync(
+        sesion,
+        encontrado.rol === 'COBRADOR'
+          ? { expiresIn: this.config.get('JWT_EXPIRES_IN_COBRADOR', '7d') }
+          : {},
+      ),
       usuario: {
         id: encontrado.id,
         nombre: encontrado.nombre,

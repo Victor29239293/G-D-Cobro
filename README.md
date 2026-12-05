@@ -4,9 +4,9 @@ Sistema de créditos y cobranza para reemplazar las cartillas de papel del almac
 
 | Carpeta | Qué es | Estado |
 | --- | --- | --- |
-| `api/` | API en NestJS 12 + Prisma 7 + PostgreSQL | Fase 1: modelo de datos y API base |
+| `api/` | API en NestJS 12 + Prisma 7 + PostgreSQL | Créditos, abonos, sincronización, cuadre de caja, importación |
 | `web/` | Web de la secretaría en React + MUI | Clientes, créditos, cartilla, cuadre de caja, carga inicial |
-| `app/` | App de cobradores en Flutter, sin conexión con sincronización | Pendiente (fase 2) |
+| `app/` | App de cobradores en Flutter, sin conexión con sincronización | Lista del día con repaso, cartilla, abonos, recibo por WhatsApp, resumen |
 
 ## Arrancar en local
 
