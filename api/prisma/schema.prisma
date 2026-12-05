@@ -1,0 +1,317 @@
+// Modelo de datos del sistema de créditos y cobranza.
+// Dinero: Decimal(12,2). Fechas en UTC. UUID en todo lo que se crea en el teléfono.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  ADMINISTRADOR
+  SECRETARIA
+  COBRADOR
+}
+
+enum EstadoRegistro {
+  ACTIVO
+  INACTIVO
+}
+
+enum Frecuencia {
+  SEMANAL
+  QUINCENAL
+  MENSUAL
+}
+
+enum EstadoCredito {
+  VIGENTE
+  EN_MORA
+  CANCELADO
+  ANULADO
+}
+
+enum EstadoCuota {
+  PENDIENTE
+  PARCIAL
+  PAGADA
+  VENCIDA
+}
+
+enum FormaPago {
+  EFECTIVO
+  TRANSFERENCIA
+}
+
+enum EstadoAbono {
+  REGISTRADO
+  ANULADO
+}
+
+enum ResultadoVisita {
+  PAGO
+  NO_ESTABA
+  PROMESA_PAGO
+  SIN_DINERO
+  OTRO
+}
+
+model Usuario {
+  id            String         @id @default(uuid()) @db.Uuid
+  nombre        String
+  usuario       String         @unique
+  claveHash     String         @map("clave_hash")
+  rol           Rol
+  estado        EstadoRegistro @default(ACTIVO)
+  creadoEn      DateTime       @default(now()) @map("creado_en")
+  actualizadoEn DateTime       @updatedAt @map("actualizado_en")
+
+  cobrador        Cobrador?
+  abonosAnulados  Abono[]     @relation("AbonoAnuladoPor")
+  creditosCreados Credito[]   @relation("CreditoCreadoPor")
+  auditorias      Auditoria[]
+
+  @@map("usuario")
+}
+
+model Cobrador {
+  id            String   @id @default(uuid()) @db.Uuid
+  usuarioId     String   @unique @map("usuario_id") @db.Uuid
+  cedula        String   @unique
+  telefono      String?
+  // Prefijo único por cobrador para numerar recibos sin conexión (ej. "R1A").
+  prefijoRecibo String   @unique @map("prefijo_recibo")
+  // Último correlativo de recibo confirmado por el servidor.
+  ultimoRecibo  Int      @default(0) @map("ultimo_recibo")
+  rutaId        String?  @map("ruta_id") @db.Uuid
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  usuario  Usuario   @relation(fields: [usuarioId], references: [id])
+  ruta     Ruta?     @relation(fields: [rutaId], references: [id])
+  creditos Credito[]
+  abonos   Abono[]
+  visitas  Visita[]
+
+  @@map("cobrador")
+}
+
+model Ruta {
+  id            String   @id @default(uuid()) @db.Uuid
+  nombre        String   @unique
+  grupoCobro    String   @map("grupo_cobro")
+  // Días ISO: 1 = lunes ... 7 = domingo.
+  diasCobro     Int[]    @map("dias_cobro")
+  diasRepaso    Int[]    @map("dias_repaso")
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  sectores   Sector[]
+  cobradores Cobrador[]
+
+  @@map("ruta")
+}
+
+model Sector {
+  id            String   @id @default(uuid()) @db.Uuid
+  nombre        String
+  rutaId        String   @map("ruta_id") @db.Uuid
+  orden         Int      @default(0)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  ruta     Ruta      @relation(fields: [rutaId], references: [id])
+  clientes Cliente[]
+
+  @@unique([rutaId, nombre])
+  @@map("sector")
+}
+
+model Cliente {
+  id            String         @id @default(uuid()) @db.Uuid
+  cedula        String         @unique
+  nombres       String
+  apellidos     String
+  telefono      String?
+  direccion     String
+  referencia    String?
+  sectorId      String         @map("sector_id") @db.Uuid
+  latitud       Decimal?       @db.Decimal(9, 6)
+  longitud      Decimal?       @db.Decimal(9, 6)
+  estado        EstadoRegistro @default(ACTIVO)
+  creadoEn      DateTime       @default(now()) @map("creado_en")
+  actualizadoEn DateTime       @updatedAt @map("actualizado_en")
+
+  sector   Sector    @relation(fields: [sectorId], references: [id])
+  creditos Credito[]
+  visitas  Visita[]
+
+  @@index([sectorId])
+  @@index([apellidos, nombres])
+  @@map("cliente")
+}
+
+model Articulo {
+  id            String   @id @default(uuid()) @db.Uuid
+  descripcion   String
+  marca         String?
+  modelo        String?
+  precioContado Decimal? @map("precio_contado") @db.Decimal(12, 2)
+  precioCredito Decimal? @map("precio_credito") @db.Decimal(12, 2)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  detalles DetalleCredito[]
+
+  @@map("articulo")
+}
+
+model Credito {
+  id                String        @id @default(uuid()) @db.Uuid
+  // Número impreso, como el de la cartilla.
+  numero            Int           @unique @default(autoincrement())
+  clienteId         String        @map("cliente_id") @db.Uuid
+  fechaCredito      DateTime      @map("fecha_credito") @db.Date
+  // Entrada + plazo × cuota mensual.
+  montoTotal        Decimal       @map("monto_total") @db.Decimal(12, 2)
+  entrada           Decimal       @default(0) @db.Decimal(12, 2)
+  // Solo indica cada cuánto pasa el cobrador; la cuota mensual no cambia.
+  frecuencia        Frecuencia
+  plazo             Int
+  valorCuotaMensual Decimal       @map("valor_cuota_mensual") @db.Decimal(12, 2)
+  saldo             Decimal       @db.Decimal(12, 2)
+  cobradorId        String?       @map("cobrador_id") @db.Uuid
+  estado            EstadoCredito @default(VIGENTE)
+  observacion       String?
+  creadoPorId       String?       @map("creado_por_id") @db.Uuid
+  creadoEn          DateTime      @default(now()) @map("creado_en")
+  actualizadoEn     DateTime      @updatedAt @map("actualizado_en")
+
+  cliente   Cliente          @relation(fields: [clienteId], references: [id])
+  cobrador  Cobrador?        @relation(fields: [cobradorId], references: [id])
+  creadoPor Usuario?         @relation("CreditoCreadoPor", fields: [creadoPorId], references: [id])
+  detalles  DetalleCredito[]
+  cuotas    Cuota[]
+  abonos    Abono[]
+  visitas   Visita[]
+
+  @@index([clienteId])
+  @@index([estado])
+  @@map("credito")
+}
+
+model DetalleCredito {
+  id         String  @id @default(uuid()) @db.Uuid
+  creditoId  String  @map("credito_id") @db.Uuid
+  articuloId String  @map("articulo_id") @db.Uuid
+  serie      String?
+  precio     Decimal @db.Decimal(12, 2)
+
+  credito  Credito  @relation(fields: [creditoId], references: [id], onDelete: Cascade)
+  articulo Articulo @relation(fields: [articuloId], references: [id])
+
+  @@index([creditoId])
+  @@map("detalle_credito")
+}
+
+model Cuota {
+  id               String      @id @default(uuid()) @db.Uuid
+  creditoId        String      @map("credito_id") @db.Uuid
+  numero           Int
+  fechaVencimiento DateTime    @map("fecha_vencimiento") @db.Date
+  valor            Decimal     @db.Decimal(12, 2)
+  valorPagado      Decimal     @default(0) @map("valor_pagado") @db.Decimal(12, 2)
+  estado           EstadoCuota @default(PENDIENTE)
+  actualizadoEn    DateTime    @updatedAt @map("actualizado_en")
+
+  credito      Credito           @relation(fields: [creditoId], references: [id], onDelete: Cascade)
+  aplicaciones AplicacionAbono[]
+
+  @@unique([creditoId, numero])
+  @@map("cuota")
+}
+
+model Abono {
+  id              String      @id @db.Uuid // generado en el teléfono
+  creditoId       String      @map("credito_id") @db.Uuid
+  cobradorId      String?     @map("cobrador_id") @db.Uuid
+  // Hora del dispositivo y hora de llegada al servidor.
+  fechaHora       DateTime    @map("fecha_hora")
+  recibidoEn      DateTime    @default(now()) @map("recibido_en")
+  monto           Decimal     @db.Decimal(12, 2)
+  formaPago       FormaPago   @default(EFECTIVO) @map("forma_pago")
+  numeroRecibo    String      @unique @map("numero_recibo")
+  latitud         Decimal?    @db.Decimal(9, 6)
+  longitud        Decimal?    @db.Decimal(9, 6)
+  observacion     String?
+  estado          EstadoAbono @default(REGISTRADO)
+  anuladoPorId    String?     @map("anulado_por_id") @db.Uuid
+  anuladoEn       DateTime?   @map("anulado_en")
+  motivoAnulacion String?     @map("motivo_anulacion")
+  actualizadoEn   DateTime    @updatedAt @map("actualizado_en")
+
+  credito      Credito           @relation(fields: [creditoId], references: [id])
+  cobrador     Cobrador?         @relation(fields: [cobradorId], references: [id])
+  anuladoPor   Usuario?          @relation("AbonoAnuladoPor", fields: [anuladoPorId], references: [id])
+  aplicaciones AplicacionAbono[]
+  visita       Visita?
+
+  @@index([creditoId])
+  @@index([cobradorId, fechaHora])
+  @@map("abono")
+}
+
+model AplicacionAbono {
+  id      String  @id @default(uuid()) @db.Uuid
+  abonoId String  @map("abono_id") @db.Uuid
+  cuotaId String  @map("cuota_id") @db.Uuid
+  monto   Decimal @db.Decimal(12, 2)
+
+  abono Abono @relation(fields: [abonoId], references: [id], onDelete: Cascade)
+  cuota Cuota @relation(fields: [cuotaId], references: [id])
+
+  @@unique([abonoId, cuotaId])
+  @@map("aplicacion_abono")
+}
+
+model Visita {
+  id           String          @id @db.Uuid // generado en el teléfono
+  clienteId    String          @map("cliente_id") @db.Uuid
+  creditoId    String?         @map("credito_id") @db.Uuid
+  cobradorId   String          @map("cobrador_id") @db.Uuid
+  fechaHora    DateTime        @map("fecha_hora")
+  recibidoEn   DateTime        @default(now()) @map("recibido_en")
+  resultado    ResultadoVisita
+  fechaPromesa DateTime?       @map("fecha_promesa") @db.Date
+  observacion  String?
+  latitud      Decimal?        @db.Decimal(9, 6)
+  longitud     Decimal?        @db.Decimal(9, 6)
+  abonoId      String?         @unique @map("abono_id") @db.Uuid
+
+  cliente  Cliente  @relation(fields: [clienteId], references: [id])
+  credito  Credito? @relation(fields: [creditoId], references: [id])
+  cobrador Cobrador @relation(fields: [cobradorId], references: [id])
+  abono    Abono?   @relation(fields: [abonoId], references: [id])
+
+  @@index([cobradorId, fechaHora])
+  @@map("visita")
+}
+
+model Auditoria {
+  id        BigInt   @id @default(autoincrement())
+  usuarioId String?  @map("usuario_id") @db.Uuid
+  entidad   String
+  entidadId String   @map("entidad_id")
+  accion    String
+  datos     Json?
+  fecha     DateTime @default(now())
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([entidad, entidadId])
+  @@map("auditoria")
+}
