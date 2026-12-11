@@ -1,6 +1,7 @@
 import { Add, Edit } from '@mui/icons-material'
 import {
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -20,7 +21,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, type Rol, type Ruta, type Usuario } from '../api'
-import { EstadoChip, MensajeError, useAviso } from '../comun'
+import { Encabezado, MensajeError, useAviso } from '../comun'
 
 const ROLES: Record<Rol, string> = { ADMINISTRADOR: 'Administrador', SECRETARIA: 'Secretaría', COBRADOR: 'Cobrador' }
 
@@ -29,12 +30,11 @@ export function Usuarios() {
   const [editando, setEditando] = useState<Partial<Usuario> | null>(null)
   return (
     <>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h5">Usuarios</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setEditando({})}>
+      <Encabezado titulo="Usuarios" detalle="Secretaría y administración entran a esta web; los cobradores, a la app del teléfono.">
+        <Button variant="outlined" startIcon={<Add />} onClick={() => setEditando({})}>
           Nuevo usuario
         </Button>
-      </Stack>
+      </Encabezado>
       <MensajeError error={error} />
       <Paper>
         <Table size="small">
@@ -58,10 +58,16 @@ export function Usuarios() {
                 <TableCell>{u.cobrador?.ruta?.nombre ?? ''}</TableCell>
                 <TableCell>{u.cobrador?.prefijoRecibo ?? ''}</TableCell>
                 <TableCell>
-                  <EstadoChip estado={u.estado === 'ACTIVO' ? 'VIGENTE' : 'ANULADO'} />
+                  {u.estado === 'ACTIVO' ? (
+                    <Typography variant="body2" color="text.secondary" component="span">
+                      Activo
+                    </Typography>
+                  ) : (
+                    <Chip size="small" label="Inactivo" />
+                  )}
                 </TableCell>
-                <TableCell>
-                  <IconButton size="small" onClick={() => setEditando(u)} aria-label="Editar">
+                <TableCell align="right">
+                  <IconButton size="small" onClick={() => setEditando(u)} aria-label={`Editar ${u.nombre}`}>
                     <Edit fontSize="small" />
                   </IconButton>
                 </TableCell>

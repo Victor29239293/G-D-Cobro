@@ -18,7 +18,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { api, type Articulo, type Cliente, type Credito, type Frecuencia, type Pagina } from '../api'
-import { MensajeError, useAviso } from '../comun'
+import { Encabezado, MensajeError, useAviso } from '../comun'
 import { dinero, FRECUENCIAS, hoy, nombreCompleto } from '../formato'
 import { FormCliente } from './Clientes'
 
@@ -97,9 +97,7 @@ export function NuevoCredito() {
 
   return (
     <>
-      <Typography variant="h5" gutterBottom>
-        Nuevo crédito
-      </Typography>
+      <Encabezado titulo="Nuevo crédito" detalle="Las cuotas se generan solas: una por mes, con vencimiento a fin de mes." />
       <Paper sx={{ p: 3, maxWidth: 900 }}>
         <Stack spacing={2}>
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>

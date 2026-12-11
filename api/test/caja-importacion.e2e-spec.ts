@@ -97,11 +97,21 @@ describe('Importación y cuadre de caja (e2e)', () => {
         ],
       })
       .expect(200);
+    // Pago en oficina: va aparte, no a la caja del cobrador.
+    await http()
+      .post('/api/abonos')
+      .set(secretaria)
+      .send({ id: randomUUID(), creditoId, monto: '7.00', fechaHora: new Date().toISOString() })
+      .expect(201);
 
     const cuadre = (await http().get(`/api/caja/cuadre?fecha=${hoy}`).set(secretaria).expect(200)).body;
     const filaR1 = cuadre.filas.find((f: { cobrador: { prefijoRecibo: string } }) => f.cobrador.prefijoRecibo === 'R1');
     expect(Number(filaR1.totalEfectivo)).toBeGreaterThanOrEqual(20);
     expect(Number(filaR1.totalTransferencia)).toBeGreaterThanOrEqual(5);
+    expect(filaR1.abonos.every((a: { cobradorId: string | null }) => a.cobradorId !== null)).toBe(true);
+    expect(cuadre.oficina.cantidadAbonos).toBeGreaterThanOrEqual(1);
+    expect(Number(cuadre.oficina.totalEfectivo)).toBeGreaterThanOrEqual(7);
+    expect(cuadre.oficina.abonos.every((a: { cobradorId: string | null }) => a.cobradorId === null)).toBe(true);
 
     await http().get(`/api/caja/cuadre?fecha=${hoy}`).set(cobrador).expect(403);
   });

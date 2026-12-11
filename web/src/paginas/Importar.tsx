@@ -16,7 +16,7 @@ import { useState } from 'react'
 import { readSheet } from 'read-excel-file/browser'
 import writeExcelFile from 'write-excel-file/browser'
 import { api } from '../api'
-import { MensajeError } from '../comun'
+import { Encabezado, MensajeError } from '../comun'
 import { dinero } from '../formato'
 import { COLUMNAS, convertirFilas } from '../importacion'
 
@@ -56,9 +56,7 @@ export function Importar() {
 
   return (
     <>
-      <Typography variant="h5" gutterBottom>
-        Carga inicial desde Excel
-      </Typography>
+      <Encabezado titulo="Carga inicial desde Excel" detalle="Para pasar las cartillas de papel al sistema, una sola vez." />
       <Paper sx={{ p: 3, mb: 2 }}>
         <Typography gutterBottom>
           Llene una fila por cada crédito vigente de las cartillas de papel, con el <b>saldo actual</b> (no hace falta el historial). Lo

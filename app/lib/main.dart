@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'estado/proveedores.dart';
 import 'pantallas/inicio.dart';
 import 'pantallas/login.dart';
+import 'pantallas/tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,8 @@ class AppCobro extends ConsumerWidget {
       locale: const Locale('es', 'EC'),
       supportedLocales: const [Locale('es', 'EC')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1D4E89), useMaterial3: true),
+      theme: temaApp(Brightness.light),
+      darkTheme: temaApp(Brightness.dark),
       home: sesion.when(
         data: (s) => s == null ? const LoginPantalla() : const InicioPantalla(),
         loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),

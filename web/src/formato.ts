@@ -18,7 +18,7 @@ export const DIAS = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 export const nombreCompleto = (c: { nombres: string; apellidos: string }) => `${c.apellidos} ${c.nombres}`
 
 export const ETIQUETA_ESTADO: Record<string, { texto: string; color: 'default' | 'success' | 'warning' | 'error' | 'info' }> = {
-  VIGENTE: { texto: 'Vigente', color: 'info' },
+  VIGENTE: { texto: 'Vigente', color: 'default' },
   EN_MORA: { texto: 'Atrasado', color: 'error' },
   CANCELADO: { texto: 'Cancelado', color: 'success' },
   ANULADO: { texto: 'Anulado', color: 'default' },
@@ -26,7 +26,7 @@ export const ETIQUETA_ESTADO: Record<string, { texto: string; color: 'default' |
   PARCIAL: { texto: 'Parcial', color: 'warning' },
   PAGADA: { texto: 'Pagada', color: 'success' },
   VENCIDA: { texto: 'Vencida', color: 'error' },
-  REGISTRADO: { texto: 'Registrado', color: 'success' },
+  REGISTRADO: { texto: 'Registrado', color: 'default' },
 }
 
 export const FRECUENCIAS = [

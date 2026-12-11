@@ -1,4 +1,4 @@
-import { Add, Edit } from '@mui/icons-material'
+import { Add, AddCard, Edit, Search } from '@mui/icons-material'
 import {
   Button,
   Dialog,
@@ -6,97 +6,117 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  InputAdornment,
   MenuItem,
   Paper,
   Stack,
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TablePagination,
   TableRow,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Cliente, type Pagina, type Ruta } from '../api'
-import { MensajeError, useAviso } from '../comun'
+import { Cargando, Encabezado, FilaVacia, MensajeError, useAviso, useRetardado } from '../comun'
 import { nombreCompleto } from '../formato'
 
 export function Clientes() {
   const [q, setQ] = useState('')
   const [pagina, setPagina] = useState(0)
   const [editando, setEditando] = useState<Partial<Cliente> | null>(null)
-  const params = new URLSearchParams({ pagina: String(pagina + 1), porPagina: '25', ...(q ? { q } : {}) })
-  const { data, error } = useQuery({
-    queryKey: ['clientes', q, pagina],
+  const qRetardado = useRetardado(q.trim())
+  const params = new URLSearchParams({ pagina: String(pagina + 1), porPagina: '25', ...(qRetardado ? { q: qRetardado } : {}) })
+  const { data, error, isFetching } = useQuery({
+    queryKey: ['clientes', qRetardado, pagina],
     queryFn: () => api<Pagina<Cliente>>(`/clientes?${params}`),
+    placeholderData: keepPreviousData,
   })
 
   return (
     <>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h5">Clientes</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setEditando({})}>
+      <Encabezado titulo="Clientes" detalle={data ? `${data.total} ${data.total === 1 ? 'cliente' : 'clientes'}${q ? ' encontrados' : ''}` : ' '}>
+        <Button variant="outlined" startIcon={<Add />} onClick={() => setEditando({})}>
           Nuevo cliente
         </Button>
-      </Stack>
+      </Encabezado>
       <TextField
-        label="Buscar por cédula, nombres o apellidos"
+        placeholder="Buscar por cédula, nombres o apellidos"
         value={q}
         onChange={(e) => {
           setQ(e.target.value)
           setPagina(0)
         }}
         fullWidth
-        sx={{ mb: 2 }}
+        autoFocus
+        sx={{ mb: 2, bgcolor: 'background.paper' }}
+        slotProps={{ input: { startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> } }}
       />
       <MensajeError error={error} />
-      <Paper>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Cédula</TableCell>
-              <TableCell>Cliente</TableCell>
-              <TableCell>Dirección</TableCell>
-              <TableCell>Teléfono</TableCell>
-              <TableCell>Ruta / sector</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data?.datos.map((c) => (
-              <TableRow key={c.id} hover>
-                <TableCell>{c.cedula}</TableCell>
-                <TableCell>
-                  <Link to={`/creditos?clienteId=${c.id}`}>{nombreCompleto(c)}</Link>
-                </TableCell>
-                <TableCell>
-                  {c.direccion}
-                  {c.referencia && (
-                    <Typography variant="caption" sx={{ display: 'block' }} color="text.secondary">
-                      {c.referencia}
-                    </Typography>
-                  )}
-                </TableCell>
-                <TableCell>{c.telefono}</TableCell>
-                <TableCell>
-                  {c.sector?.ruta.nombre} · {c.sector?.nombre}
-                </TableCell>
-                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                  <Button size="small" component={Link} to={`/creditos/nuevo?clienteId=${c.id}`}>
-                    Nuevo crédito
-                  </Button>
-                  <IconButton size="small" onClick={() => setEditando(c)} aria-label="Editar">
-                    <Edit fontSize="small" />
-                  </IconButton>
-                </TableCell>
+      <Paper sx={{ overflow: 'hidden' }}>
+        <Cargando activo={isFetching} />
+        <TableContainer>
+          <Table size="small" sx={{ minWidth: 860 }}>
+            <TableHead>
+              <TableRow>
+                <TableCell>Cliente</TableCell>
+                <TableCell>Cédula</TableCell>
+                <TableCell>Dirección</TableCell>
+                <TableCell>Teléfono</TableCell>
+                <TableCell>Ruta · sector</TableCell>
+                <TableCell />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {data?.datos.map((c) => (
+                <TableRow key={c.id} hover>
+                  <TableCell>
+                    <Link to={`/creditos?clienteId=${c.id}`} title="Ver sus créditos">
+                      {nombreCompleto(c)}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{c.cedula}</TableCell>
+                  <TableCell>
+                    {c.direccion}
+                    {c.referencia && (
+                      <Typography variant="caption" sx={{ display: 'block' }} color="text.secondary">
+                        {c.referencia}
+                      </Typography>
+                    )}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>{c.telefono ?? '—'}</TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                    {c.sector?.ruta.nombre} · {c.sector?.nombre}
+                  </TableCell>
+                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                    <Tooltip title="Nuevo crédito para este cliente">
+                      <IconButton size="small" component={Link} to={`/creditos/nuevo?clienteId=${c.id}`} aria-label={`Nuevo crédito para ${nombreCompleto(c)}`}>
+                        <AddCard fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Editar cliente">
+                      <IconButton size="small" onClick={() => setEditando(c)} aria-label={`Editar ${nombreCompleto(c)}`}>
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {data?.datos.length === 0 && (
+                <FilaVacia columnas={6} texto={q ? `Ningún cliente coincide con «${q}».` : 'Todavía no hay clientes.'}>
+                  {q ? <Button onClick={() => setQ('')}>Limpiar búsqueda</Button> : <Button variant="outlined" onClick={() => setEditando({})}>Registrar el primer cliente</Button>}
+                </FilaVacia>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
         <TablePagination
           component="div"
           count={data?.total ?? 0}
@@ -104,6 +124,7 @@ export function Clientes() {
           rowsPerPage={25}
           rowsPerPageOptions={[25]}
           onPageChange={(_, p) => setPagina(p)}
+          sx={{ borderTop: 1, borderColor: 'divider' }}
         />
       </Paper>
       {editando && <FormCliente inicial={editando} onCerrar={() => setEditando(null)} />}

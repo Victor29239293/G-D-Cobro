@@ -56,14 +56,22 @@ export class CajaService {
       .filter(([, s]) => s.size > 1)
       .map(([id]) => id);
 
+    const totales = (lista: typeof abonos) => ({
+      cantidadAbonos: lista.length,
+      totalEfectivo: aDecimal(
+        lista
+          .filter((a) => a.formaPago === 'EFECTIVO')
+          .reduce((s, a) => s + aCentavos(a.monto), 0),
+      ),
+      totalTransferencia: aDecimal(
+        lista
+          .filter((a) => a.formaPago === 'TRANSFERENCIA')
+          .reduce((s, a) => s + aCentavos(a.monto), 0),
+      ),
+    });
+
     const filas = cobradores.map((c) => {
       const propios = abonos.filter((a) => a.cobradorId === c.id);
-      const efectivo = propios
-        .filter((a) => a.formaPago === 'EFECTIVO')
-        .reduce((s, a) => s + aCentavos(a.monto), 0);
-      const transferencia = propios
-        .filter((a) => a.formaPago === 'TRANSFERENCIA')
-        .reduce((s, a) => s + aCentavos(a.monto), 0);
       return {
         cobrador: {
           id: c.id,
@@ -71,16 +79,17 @@ export class CajaService {
           prefijoRecibo: c.prefijoRecibo,
           ruta: c.ruta?.nombre ?? null,
         },
-        cantidadAbonos: propios.length,
-        totalEfectivo: aDecimal(efectivo),
-        totalTransferencia: aDecimal(transferencia),
+        ...totales(propios),
         entrega: entregas.find((e) => e.cobradorId === c.id) ?? null,
         abonos: propios,
       };
     });
+    // Pagos registrados en oficina (sin cobrador): no entran en la caja de nadie.
+    const deOficina = abonos.filter((a) => a.cobradorId === null);
     return {
       fecha: fecha.slice(0, 10),
       filas,
+      oficina: { ...totales(deOficina), abonos: deOficina },
       creditosConVariosCobradores: repetidos,
     };
   }

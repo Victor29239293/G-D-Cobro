@@ -1,4 +1,4 @@
-import { ExpandLess, ExpandMore, Print } from '@mui/icons-material'
+import { ChevronLeft, ChevronRight, ExpandLess, ExpandMore, Print } from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -10,21 +10,24 @@ import {
   DialogTitle,
   IconButton,
   Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Abono } from '../api'
-import { MensajeError, useAviso } from '../comun'
+import { Encabezado, MensajeError, useAviso } from '../comun'
 import { dinero, fechaHora, hoy, nombreCompleto } from '../formato'
+
+const fechaLarga = (dia: string) =>
+  new Intl.DateTimeFormat('es-EC', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${dia}T12:00:00Z`))
 import { AnularAbono } from './Cartilla'
 
 interface AbonoCuadre extends Abono {
@@ -55,20 +58,47 @@ export function Caja() {
   const { data, error } = useQuery({ queryKey: ['cuadre', dia], queryFn: () => api<Cuadre>(`/caja/cuadre?fecha=${dia}`) })
   const refrescar = () => qc.invalidateQueries({ queryKey: ['cuadre', dia] })
 
-  const totalEfectivo = (data?.filas.reduce((s, f) => s + Number(f.totalEfectivo), 0) ?? 0) + Number(data?.oficina.totalEfectivo ?? 0)
-  const totalTransf = (data?.filas.reduce((s, f) => s + Number(f.totalTransferencia), 0) ?? 0) + Number(data?.oficina.totalTransferencia ?? 0)
+  const totalEfectivo = (data?.filas.reduce((s, f) => s + Number(f.totalEfectivo), 0) ?? 0) + Number(data?.oficina?.totalEfectivo ?? 0)
+  const totalTransf = (data?.filas.reduce((s, f) => s + Number(f.totalTransferencia), 0) ?? 0) + Number(data?.oficina?.totalTransferencia ?? 0)
+  const totalAbonos = (data?.filas.reduce((s, f) => s + f.cantidadAbonos, 0) ?? 0) + (data?.oficina?.cantidadAbonos ?? 0)
+  const pendientes = data?.filas.filter((f) => !f.entrega && f.cantidadAbonos > 0).length ?? 0
+  const moverDia = (dias: number) => {
+    const d = new Date(`${dia}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + dias)
+    setDia(d.toISOString().slice(0, 10))
+  }
+  const esHoy = dia === hoy()
 
   return (
     <>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h5">Cuadre de caja</Typography>
-        <Stack direction="row" spacing={1}>
-          <TextField type="date" size="small" value={dia} onChange={(e) => setDia(e.target.value)} />
-          <Button startIcon={<Print />} onClick={() => window.print()} className="no-imprimir">
-            Imprimir
-          </Button>
-        </Stack>
-      </Stack>
+      <Encabezado
+        titulo="Cuadre de caja"
+        detalle={
+          data
+            ? totalAbonos === 0
+              ? `${fechaLarga(dia)} · sin cobros registrados`
+              : `${fechaLarga(dia)} · ${totalAbonos} abonos · ${pendientes ? `${pendientes} entrega${pendientes === 1 ? '' : 's'} por registrar` : 'todas las entregas registradas'}`
+            : ' '
+        }
+      >
+        <Tooltip title="Día anterior">
+          <IconButton onClick={() => moverDia(-1)} aria-label="Día anterior">
+            <ChevronLeft />
+          </IconButton>
+        </Tooltip>
+        <TextField type="date" value={dia} onChange={(e) => e.target.value && setDia(e.target.value)} sx={{ bgcolor: 'background.paper' }} slotProps={{ htmlInput: { max: hoy() } }} />
+        <Tooltip title="Día siguiente">
+          <span>
+            <IconButton onClick={() => moverDia(1)} disabled={esHoy} aria-label="Día siguiente">
+              <ChevronRight />
+            </IconButton>
+          </span>
+        </Tooltip>
+        {!esHoy && <Button onClick={() => setDia(hoy())}>Hoy</Button>}
+        <Button startIcon={<Print />} onClick={() => window.print()}>
+          Imprimir
+        </Button>
+      </Encabezado>
       <MensajeError error={error} />
       {!!data?.creditosConVariosCobradores.length && (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -158,7 +188,7 @@ export function Caja() {
                 </TableRow>
               </Fragment>
             ))}
-            {!!data?.oficina.cantidadAbonos && (
+            {!!data?.oficina?.cantidadAbonos && (
               <TableRow>
                 <TableCell />
                 <TableCell>
@@ -173,18 +203,12 @@ export function Caja() {
                 <TableCell colSpan={3} />
               </TableRow>
             )}
-            <TableRow>
+            <TableRow sx={{ bgcolor: 'background.default', '& td': { fontWeight: 650, borderTop: 1, borderColor: 'divider' } }}>
               <TableCell />
-              <TableCell>
-                <b>Total</b>
-              </TableCell>
-              <TableCell align="right">{(data?.filas.reduce((s, f) => s + f.cantidadAbonos, 0) ?? 0) + (data?.oficina.cantidadAbonos ?? 0)}</TableCell>
-              <TableCell align="right">
-                <b>{dinero(totalEfectivo)}</b>
-              </TableCell>
-              <TableCell align="right">
-                <b>{dinero(totalTransf)}</b>
-              </TableCell>
+              <TableCell>Total del día</TableCell>
+              <TableCell align="right">{totalAbonos}</TableCell>
+              <TableCell align="right">{dinero(totalEfectivo)}</TableCell>
+              <TableCell align="right">{dinero(totalTransf)}</TableCell>
               <TableCell colSpan={3} />
             </TableRow>
           </TableBody>

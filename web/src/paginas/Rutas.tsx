@@ -19,7 +19,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, type Ruta, type Sector } from '../api'
-import { MensajeError, useAviso } from '../comun'
+import { Encabezado, MensajeError, useAviso } from '../comun'
 import { DIAS } from '../formato'
 
 export function Rutas() {
@@ -29,12 +29,11 @@ export function Rutas() {
 
   return (
     <>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h5">Rutas y sectores</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setRuta({ diasCobro: [], diasRepaso: [] })}>
+      <Encabezado titulo="Rutas y sectores" detalle="Los sectores se recorren en el orden indicado; así aparecen en la app del cobrador.">
+        <Button variant="outlined" startIcon={<Add />} onClick={() => setRuta({ diasCobro: [], diasRepaso: [] })}>
           Nueva ruta
         </Button>
-      </Stack>
+      </Encabezado>
       <MensajeError error={error} />
       <Stack spacing={2}>
         {data?.map((r) => (
