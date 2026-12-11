@@ -48,8 +48,12 @@ class _LoginPantallaState extends ConsumerState<LoginPantalla> {
       final sinConexion = e is ErrorConexion && !e.sesionVencida && e.mensaje == 'Sin conexión con el servidor';
       if (mounted) {
         setState(() {
-          _error = sinConexion ? 'No se pudo conectar con el servidor. Revise que tenga internet y que la dirección sea correcta.' : mensajeError(e);
-          if (sinConexion) _verServidor = true;
+          _error = sinConexion
+              ? servidorFijo
+                  ? 'No se pudo conectar con el servidor. Revise que tenga internet.'
+                  : 'No se pudo conectar con el servidor. Revise que tenga internet y que la dirección sea correcta.'
+              : mensajeError(e);
+          if (sinConexion && !servidorFijo) _verServidor = true;
         });
       }
     } finally {
@@ -140,15 +144,17 @@ class _LoginPantallaState extends ConsumerState<LoginPantalla> {
                             ])
                           : const Text('Entrar'),
                     ),
-                    const SizedBox(height: 16),
-                    TextButton.icon(
-                      onPressed: _cargando ? null : () => setState(() => _verServidor = !_verServidor),
-                      icon: Icon(_verServidor ? Icons.expand_less : Icons.dns_outlined, size: 18),
-                      label: Text(
-                        _verServidor ? 'Ocultar servidor' : 'Servidor: ${_servidor.text.isEmpty ? '…' : _servidor.text}',
-                        overflow: TextOverflow.ellipsis,
+                    if (!servidorFijo) ...[
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        onPressed: _cargando ? null : () => setState(() => _verServidor = !_verServidor),
+                        icon: Icon(_verServidor ? Icons.expand_less : Icons.dns_outlined, size: 18),
+                        label: Text(
+                          _verServidor ? 'Ocultar servidor' : 'Servidor: ${_servidor.text.isEmpty ? '…' : _servidor.text}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

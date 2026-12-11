@@ -11,7 +11,12 @@ import '../datos/base_local.dart';
 import '../datos/repositorio.dart';
 import '../datos/sincronizacion.dart';
 
-const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:3000');
+/// Servidor de producción. Para probar con la API local:
+/// flutter run --dart-define=API_URL=http://10.0.2.2:3000
+const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'https://g-d-cobro-production.up.railway.app');
+
+/// En la versión publicada el cobrador no ve ni cambia la dirección del servidor.
+const servidorFijo = kReleaseMode;
 
 class Sesion {
   const Sesion({required this.servidor, required this.token, required this.nombre, required this.usuario});
@@ -88,8 +93,8 @@ class SesionNotifier extends AsyncNotifier<Sesion?> {
 
 final sesionProvider = AsyncNotifierProvider<SesionNotifier, Sesion?>(SesionNotifier.new);
 
-final ultimoServidorProvider = FutureProvider<String>(
-    (ref) async => await ref.watch(almacenSeguroProvider).read(key: 'ultimoServidor') ?? servidorPorDefecto);
+final ultimoServidorProvider = FutureProvider<String>((ref) async =>
+    servidorFijo ? servidorPorDefecto : await ref.watch(almacenSeguroProvider).read(key: 'ultimoServidor') ?? servidorPorDefecto);
 
 final sincronizadorProvider = FutureProvider<Sincronizador?>((ref) async {
   final sesion = ref.watch(sesionProvider).value;
