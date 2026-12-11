@@ -6,7 +6,6 @@
     "watchPatterns": ["api/**", "web/**", "Dockerfile"]
   },
   "deploy": {
-    "preDeployCommand": ["npx prisma migrate deploy"],
     "healthcheckPath": "/api/salud",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

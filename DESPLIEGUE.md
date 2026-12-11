@@ -23,7 +23,7 @@ tiene menos de 32 caracteres o es el de ejemplo.
 
 Luego en **Settings → Networking → Generate Domain** para obtener la dirección
 (`https://<nombre>.up.railway.app`). Las migraciones se aplican solas en cada despliegue
-(`preDeployCommand`) y Railway espera a que `/api/salud` responda antes de dar tráfico.
+al arrancar el contenedor y Railway espera a que `/api/salud` responda antes de dar tráfico.
 
 ## 3. Primer administrador
 

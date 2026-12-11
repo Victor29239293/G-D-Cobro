@@ -35,4 +35,6 @@ COPY --from=api /api/dist ./dist
 COPY --from=web /web/dist ./public
 USER node
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+# Las migraciones se aplican al arrancar (son idempotentes); si fallan, la API no arranca
+# y Railway mantiene la versión anterior porque /api/salud no responde.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main.js"]
