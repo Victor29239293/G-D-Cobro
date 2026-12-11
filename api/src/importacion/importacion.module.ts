@@ -6,13 +6,20 @@ import {
   type UsuarioSesion,
 } from '../auth/decoradores.js';
 import { CreditosModule } from '../creditos/creditos.module.js';
-import { ImportarCreditosDto } from './importacion.dto.js';
+import { HistorialService } from './historial.service.js';
+import {
+  ImportarCreditosDto,
+  ImportarHistorialDto,
+} from './importacion.dto.js';
 import { ImportacionService } from './importacion.service.js';
 
 @Controller('importacion')
 @Roles('ADMINISTRADOR', 'SECRETARIA')
 export class ImportacionController {
-  constructor(private readonly importacion: ImportacionService) {}
+  constructor(
+    private readonly importacion: ImportacionService,
+    private readonly historial: HistorialService,
+  ) {}
 
   @Post('creditos')
   @HttpCode(200)
@@ -22,11 +29,20 @@ export class ImportacionController {
   ) {
     return this.importacion.importar(dto, u);
   }
+
+  @Post('historial')
+  @HttpCode(200)
+  importarHistorial(
+    @Body() dto: ImportarHistorialDto,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
+    return this.historial.importar(dto, u);
+  }
 }
 
 @Module({
   imports: [CreditosModule, AbonosModule],
   controllers: [ImportacionController],
-  providers: [ImportacionService],
+  providers: [ImportacionService, HistorialService],
 })
 export class ImportacionModule {}

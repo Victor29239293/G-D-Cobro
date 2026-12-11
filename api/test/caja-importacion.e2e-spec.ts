@@ -72,6 +72,52 @@ describe('Importación y cuadre de caja (e2e)', () => {
     expect(cartilla.cliente.sector.nombre).toBe('Sector Nuevo');
   });
 
+  it('historial: reemplaza el abono de migración por los pagos detallados sin cambiar el saldo', async () => {
+    const cliente = cedula();
+    const res = (
+      await http().post('/api/importacion/creditos').set(secretaria).send({ filas: [fila({ cedula: cliente })] }).expect(200)
+    ).body;
+    const numero = res.resultados[0].creditoNumero;
+    const lista = (await http().get(`/api/creditos?q=${numero}`).set(secretaria).expect(200)).body;
+    const creditoId = lista.datos.find((c: { numero: number }) => c.numero === numero).id;
+    const cartilla = async () => (await http().get(`/api/creditos/${creditoId}`).set(secretaria).expect(200)).body;
+    const historial = (filas: Record<string, unknown>[], simular = false) =>
+      http().post('/api/importacion/historial').set(secretaria).send({ simular, filas }).expect(200);
+    // La cartilla daba por pagado 120 (480 − 360); el historial detalla 80.
+    const pagos = [
+      { numeroCredito: numero, cedula: cliente, fecha: '2026-09-15', monto: '40', recibo: '0001' },
+      { numeroCredito: numero, fecha: '2026-10-15', monto: '40', formaPago: 'TRANSFERENCIA' },
+    ];
+
+    const simulado = (await historial(pagos, true)).body;
+    expect(simulado.correctas).toBe(2);
+    expect((await cartilla()).abonos).toHaveLength(1);
+
+    const r = (await historial(pagos)).body;
+    expect(r.correctas).toBe(2);
+    const c = await cartilla();
+    expect(c.saldo).toBe('360');
+    const registrados = c.abonos.filter((a: { estado: string }) => a.estado === 'REGISTRADO');
+    expect(registrados.map((a: { numeroRecibo: string; monto: string }) => [a.numeroRecibo, a.monto])).toEqual([
+      [`MIG-${numero}-2`, '40'],
+      [`HIS-${numero}-0001`, '40'],
+      [`HIS-${numero}-20261015-1`, '40'],
+    ]);
+    expect(c.abonos.find((a: { numeroRecibo: string }) => a.numeroRecibo === `MIG-${numero}`).estado).toBe('ANULADO');
+
+    // Repetir el archivo no duplica nada.
+    const repetido = (await historial(pagos)).body;
+    expect(repetido.duplicadas).toBe(2);
+    expect((await cartilla()).saldo).toBe('360');
+
+    // Más pagos que lo que la cartilla daba por pagado: se rechaza el crédito entero.
+    const excedido = (await historial([{ numeroCredito: numero, fecha: '2026-11-15', monto: '50' }])).body;
+    expect(excedido.errores[0].error).toMatch(/más de lo que la cartilla daba por pagado/);
+
+    const cedulaMala = (await historial([{ numeroCredito: numero, cedula: '0000000001', fecha: '2026-11-15', monto: '10' }])).body;
+    expect(cedulaMala.errores[0].error).toMatch(/no es la del cliente/);
+  });
+
   it('cuadre: compara el efectivo cobrado con lo entregado', async () => {
     const res = (await http().post('/api/importacion/creditos').set(secretaria).send({ filas: [fila({ sector: 'Sector A' })] })).body;
     const lista = (await http().get(`/api/creditos?q=${res.resultados[0].creditoNumero}`).set(secretaria)).body;

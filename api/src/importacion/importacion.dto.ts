@@ -49,3 +49,28 @@ export class ImportarCreditosDto {
   /** Solo valida, sin guardar */
   @IsOptional() @IsBoolean() simular?: boolean;
 }
+
+/** Una fila de la plantilla de historial: un pago anterior de una cartilla de papel. */
+export class FilaHistorialDto {
+  @IsInt() @Min(1) numeroCredito: number;
+  /** Opcional: si viene, debe coincidir con el cliente del crédito. */
+  @IsOptional() @IsString() cedula?: string;
+  @IsDateString() fecha: string;
+  @IsNumberString() monto: string;
+  /** Número del recibo de papel; con él se reconoce el pago si se vuelve a importar. */
+  @IsOptional() @IsString() recibo?: string;
+  @IsOptional() @IsIn(['EFECTIVO', 'TRANSFERENCIA']) formaPago?:
+    'EFECTIVO' | 'TRANSFERENCIA';
+  @IsOptional() @IsString() observacion?: string;
+}
+
+export class ImportarHistorialDto {
+  @ArrayMinSize(1)
+  @ArrayMaxSize(5000)
+  @ValidateNested({ each: true })
+  @Type(() => FilaHistorialDto)
+  filas: FilaHistorialDto[];
+
+  /** Solo valida, sin guardar */
+  @IsOptional() @IsBoolean() simular?: boolean;
+}

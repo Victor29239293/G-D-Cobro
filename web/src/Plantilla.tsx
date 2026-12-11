@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
+import { Logo } from './Logo'
 import { useSesion } from './sesion'
 
 const ANCHO = 248
@@ -36,7 +37,7 @@ const SECCIONES = [
     titulo: 'Configuración',
     items: [
       { a: '/rutas', texto: 'Rutas y sectores', icono: <Map /> },
-      { a: '/importar', texto: 'Carga inicial', icono: <UploadFile /> },
+      { a: '/importar', texto: 'Carga desde Excel', icono: <UploadFile /> },
       { a: '/usuarios', texto: 'Usuarios', icono: <Group />, soloAdmin: true },
     ],
   },
@@ -58,9 +59,7 @@ export function Plantilla() {
   const menu = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Box sx={{ px: 2.5, pt: 2.5, pb: 2 }}>
-        <Typography variant="h6" component="p" sx={{ fontWeight: 700, color: 'primary.main', letterSpacing: '-0.02em' }}>
-          G&amp;D Cobro
-        </Typography>
+        <Logo />
         <Button
           component={Link}
           to="/creditos/nuevo"
@@ -139,9 +138,7 @@ export function Plantilla() {
             <IconButton edge="start" onClick={() => setAbierto(true)} aria-label="Abrir menú" sx={{ mr: 1 }}>
               <Menu />
             </IconButton>
-            <Typography variant="h6" component="p" sx={{ fontWeight: 700, color: 'primary.main' }}>
-              G&amp;D Cobro
-            </Typography>
+            <Logo tamano={32} />
           </Toolbar>
         </AppBar>
       )}

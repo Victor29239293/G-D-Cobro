@@ -3,6 +3,7 @@ import { Box, Button, IconButton, InputAdornment, Paper, TextField, Typography }
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { MensajeError } from '../comun'
+import { Logo } from '../Logo'
 import { useSesion } from '../sesion'
 
 export function Login() {
@@ -34,9 +35,9 @@ export function Login() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', bgcolor: 'background.default', p: 2 }}>
       <Box sx={{ width: '100%', maxWidth: 380 }}>
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 700, color: 'primary.main', letterSpacing: '-0.02em' }}>
-          G&amp;D Cobro
-        </Typography>
+        <Box component="h1" sx={{ m: 0, mb: 2 }}>
+          <Logo tamano={52} grande />
+        </Box>
         <Typography color="text.secondary" sx={{ mb: 3 }}>
           Ingreso de secretaría y administración
         </Typography>

@@ -71,3 +71,49 @@ export function convertirFilas(filas: Row[]) {
       }
     })
 }
+
+/** Plantilla del historial de pagos: una fila por cada pago anotado en la cartilla. */
+export const COLUMNAS_HISTORIAL = [
+  { clave: 'numeroCredito', titulo: 'N.º cartilla', ejemplo: 1520 },
+  { clave: 'cedula', titulo: 'Cédula (opcional, para comprobar)', ejemplo: '0912345678' },
+  { clave: 'fecha', titulo: 'Fecha del pago (AAAA-MM-DD)', ejemplo: '2026-07-01' },
+  { clave: 'monto', titulo: 'Monto', ejemplo: 40 },
+  { clave: 'recibo', titulo: 'N.º recibo', ejemplo: '0153' },
+  { clave: 'formaPago', titulo: 'Forma de pago (efectivo/transferencia)', ejemplo: 'efectivo' },
+  { clave: 'observacion', titulo: 'Observación', ejemplo: '' },
+] as const
+
+/** Convierte las filas del Excel de historial (sin encabezado) a lo que espera POST /importacion/historial. */
+export function convertirHistorial(filas: Row[]) {
+  return filas
+    .filter((f) => f.some((c) => texto(c) !== undefined))
+    .map((f) => {
+      const v = (clave: (typeof COLUMNAS_HISTORIAL)[number]['clave']) =>
+        f[COLUMNAS_HISTORIAL.findIndex((c) => c.clave === clave)] ?? null
+      const cedula = texto(v('cedula'))
+      const forma = texto(v('formaPago'))?.toUpperCase()
+      return {
+        numeroCredito: Number(texto(v('numeroCredito')) ?? 0),
+        cedula: cedula?.padStart(10, '0'),
+        fecha: fechaIso(v('fecha')) ?? '',
+        monto: decimal(v('monto')) ?? '',
+        recibo: texto(v('recibo')),
+        formaPago: forma === 'TRANSFERENCIA' ? ('TRANSFERENCIA' as const) : forma ? ('EFECTIVO' as const) : undefined,
+        observacion: texto(v('observacion')),
+      }
+    })
+}
+
+export type FilaHistorial = ReturnType<typeof convertirHistorial>[number]
+
+/** Parte el historial en envíos de hasta `maximo` filas sin separar los pagos de un mismo crédito. */
+export function lotesPorCredito(filas: FilaHistorial[], maximo = 2000) {
+  const grupos = new Map<number, { fila: FilaHistorial; indice: number }[]>()
+  filas.forEach((fila, indice) => grupos.set(fila.numeroCredito, [...(grupos.get(fila.numeroCredito) ?? []), { fila, indice }]))
+  const lotes: { fila: FilaHistorial; indice: number }[][] = [[]]
+  for (const grupo of grupos.values()) {
+    if (lotes[lotes.length - 1].length + grupo.length > maximo) lotes.push([])
+    lotes[lotes.length - 1].push(...grupo)
+  }
+  return lotes.filter((l) => l.length)
+}

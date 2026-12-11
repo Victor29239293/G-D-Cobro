@@ -7,7 +7,7 @@ export function configurar<T extends INestApplication>(app: T): T {
   const express = app as unknown as NestExpressApplication;
   // Detrás del proxy de Railway: la IP real del cliente viene en X-Forwarded-For.
   express.set('trust proxy', 1);
-  // La carga inicial manda hasta 2000 filas en un solo envío.
+  // La carga inicial manda hasta 2000 créditos o 5000 pagos en un solo envío.
   express.useBodyParser('json', { limit: '2mb' });
 
   app.setGlobalPrefix('api');
