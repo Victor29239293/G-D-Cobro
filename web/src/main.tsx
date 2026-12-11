@@ -10,6 +10,7 @@ import { Caja } from './paginas/Caja'
 import { Cartilla } from './paginas/Cartilla'
 import { Clientes } from './paginas/Clientes'
 import { Creditos } from './paginas/Creditos'
+import { DigitarCartilla } from './paginas/DigitarCartilla'
 import { Importar } from './paginas/Importar'
 import { Login } from './paginas/Login'
 import { NuevoCredito } from './paginas/NuevoCredito'
@@ -39,6 +40,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="caja" element={<Caja />} />
                   <Route path="rutas" element={<Rutas />} />
                   <Route path="importar" element={<Importar />} />
+                  <Route path="digitar" element={<DigitarCartilla />} />
                   <Route path="usuarios" element={<Usuarios />} />
                 </Route>
               </Routes>

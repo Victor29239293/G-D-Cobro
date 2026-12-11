@@ -1,4 +1,4 @@
-import { Add, Assignment, Group, Logout, Map, Menu, People, PointOfSale, UploadFile } from '@mui/icons-material'
+import { Add, Assignment, EditNote, Group, Logout, Map, Menu, People, PointOfSale, UploadFile } from '@mui/icons-material'
 import {
   alpha,
   AppBar,
@@ -37,6 +37,7 @@ const SECCIONES = [
     titulo: 'Configuración',
     items: [
       { a: '/rutas', texto: 'Rutas y sectores', icono: <Map /> },
+      { a: '/digitar', texto: 'Digitar cartilla', icono: <EditNote /> },
       { a: '/importar', texto: 'Carga desde Excel', icono: <UploadFile /> },
       { a: '/usuarios', texto: 'Usuarios', icono: <Group />, soloAdmin: true },
     ],

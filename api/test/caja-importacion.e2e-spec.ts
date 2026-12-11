@@ -118,6 +118,38 @@ describe('Importación y cuadre de caja (e2e)', () => {
     expect(cedulaMala.errores[0].error).toMatch(/no es la del cliente/);
   });
 
+  it('digitar cartilla: crea el crédito con todos sus pagos en una sola operación', async () => {
+    const { saldoActual: _, ...datos } = fila();
+    const numero = 800000 + Math.floor(Math.random() * 100000);
+    const cartilla = (extra: Record<string, unknown>) =>
+      http().post('/api/importacion/cartilla').set(secretaria).send({ ...datos, cedula: cedula(), ...extra });
+    const pagos = [
+      { fecha: '2026-09-01', monto: '40', recibo: '101' },
+      { fecha: '2026-10-01', monto: '40' },
+      { fecha: '2026-10-01', monto: '20', formaPago: 'TRANSFERENCIA' },
+    ];
+
+    const creado = (await cartilla({ numeroCredito: numero, pagos }).expect(201)).body;
+    expect(creado).toMatchObject({ numero, saldo: '380.00' });
+    const detalle = (await http().get(`/api/creditos/${creado.id}`).set(secretaria).expect(200)).body;
+    expect(detalle.abonos.map((a: { numeroRecibo: string }) => a.numeroRecibo)).toEqual([
+      `HIS-${numero}-101`,
+      `HIS-${numero}-20261001-1`,
+      `HIS-${numero}-20261001-2`,
+    ]);
+
+    // Una cartilla ya pagada también se registra, como cancelada.
+    const pagada = (await cartilla({ plazo: 2, pagos: [{ fecha: '2026-09-01', monto: '80' }] }).expect(201)).body;
+    expect(pagada).toMatchObject({ saldo: '0.00', estado: 'CANCELADO' });
+
+    const excedida = (await cartilla({ plazo: 1, pagos: [{ fecha: '2026-09-01', monto: '50' }] }).expect(400)).body;
+    expect(excedida.message).toMatch(/más que plazo × cuota/);
+    const repetida = (await cartilla({ numeroCredito: numero, pagos: [] }).expect(400)).body;
+    expect(repetida.message).toMatch(/Ya existe el crédito/);
+    const futura = (await cartilla({ pagos: [{ fecha: '2099-01-01', monto: '10' }] }).expect(400)).body;
+    expect(futura.message).toMatch(/Pago 1: la fecha 2099-01-01 es futura/);
+  });
+
   it('cuadre: compara el efectivo cobrado con lo entregado', async () => {
     const res = (await http().post('/api/importacion/creditos').set(secretaria).send({ filas: [fila({ sector: 'Sector A' })] })).body;
     const lista = (await http().get(`/api/creditos?q=${res.resultados[0].creditoNumero}`).set(secretaria)).body;

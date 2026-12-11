@@ -16,9 +16,57 @@ type ResultadoFila = {
   error?: string;
 };
 
-type FilaNumerada = FilaHistorialDto & { fila: number; recibo: string };
+/** Un pago de cartilla con su fila de origen (para los mensajes de error). */
+export type PagoCartilla = Pick<
+  FilaHistorialDto,
+  'fecha' | 'monto' | 'recibo' | 'formaPago' | 'observacion' | 'cedula'
+> & { fila: number };
 
-class ErrorCredito extends Error {}
+type PagoNumerado = PagoCartilla & { recibo: string };
+
+export class ErrorCredito extends Error {}
+
+/**
+ * Valida los pagos de un crédito y les asigna el número de recibo con el que se
+ * reconocen si se vuelven a cargar: HIS-<crédito>-<recibo de papel>, o sin recibo
+ * HIS-<crédito>-<AAAAMMDD>-<orden en el día>. Los devuelve ordenados por fecha.
+ */
+export function prepararPagos(
+  numero: number,
+  fechaCredito: string,
+  cedulaCliente: string,
+  pagos: PagoCartilla[],
+): PagoNumerado[] {
+  const hoy = hoyEnEcuador().toISOString().slice(0, 10);
+  const porDia = new Map<string, number>();
+  const resultado: PagoNumerado[] = [];
+  for (const f of [...pagos].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const fecha = f.fecha.slice(0, 10);
+    if (f.cedula && f.cedula.trim() !== cedulaCliente)
+      throw new ErrorCredito(
+        `Fila ${f.fila}: la cédula ${f.cedula} no es la del cliente del crédito ${numero}`,
+      );
+    if (aCentavos(f.monto) <= 0)
+      throw new ErrorCredito(`Fila ${f.fila}: el monto debe ser mayor a 0`);
+    if (fecha < fechaCredito)
+      throw new ErrorCredito(
+        `Fila ${f.fila}: el pago (${fecha}) es anterior al crédito (${fechaCredito})`,
+      );
+    if (fecha > hoy)
+      throw new ErrorCredito(`Fila ${f.fila}: la fecha ${fecha} es futura`);
+    const k = (porDia.get(fecha) ?? 0) + 1;
+    porDia.set(fecha, k);
+    const recibo = f.recibo?.trim()
+      ? `HIS-${numero}-${f.recibo.trim()}`
+      : `HIS-${numero}-${fecha.replaceAll('-', '')}-${k}`;
+    if (resultado.some((x) => x.recibo === recibo))
+      throw new ErrorCredito(
+        `Fila ${f.fila}: el recibo ${f.recibo} está repetido`,
+      );
+    resultado.push({ ...f, fecha, recibo });
+  }
+  return resultado;
+}
 /** Se lanza al final de una simulación para deshacer la transacción. */
 class Simulacion extends Error {
   constructor(readonly resultado: ResultadoFila[]) {
@@ -96,7 +144,7 @@ export class HistorialService {
 
   private async importarCredito(
     numero: number,
-    filasCredito: (FilaHistorialDto & { fila: number })[],
+    filasCredito: PagoCartilla[],
     usuario: UsuarioSesion,
     tx: Prisma.TransactionClient,
   ): Promise<ResultadoFila[]> {
@@ -110,37 +158,12 @@ export class HistorialService {
       throw new ErrorCredito(`El crédito ${numero} está anulado`);
 
     const fechaCredito = credito.fechaCredito.toISOString().slice(0, 10);
-    const hoy = hoyEnEcuador().toISOString().slice(0, 10);
-    const porDia = new Map<string, number>();
-    const filas: FilaNumerada[] = [];
-    for (const f of [...filasCredito].sort((a, b) =>
-      a.fecha.localeCompare(b.fecha),
-    )) {
-      const fecha = f.fecha.slice(0, 10);
-      if (f.cedula && f.cedula.trim() !== credito.cliente.cedula)
-        throw new ErrorCredito(
-          `Fila ${f.fila}: la cédula ${f.cedula} no es la del cliente del crédito ${numero}`,
-        );
-      if (aCentavos(f.monto) <= 0)
-        throw new ErrorCredito(`Fila ${f.fila}: el monto debe ser mayor a 0`);
-      if (fecha < fechaCredito)
-        throw new ErrorCredito(
-          `Fila ${f.fila}: el pago (${fecha}) es anterior al crédito (${fechaCredito})`,
-        );
-      if (fecha > hoy)
-        throw new ErrorCredito(`Fila ${f.fila}: la fecha ${fecha} es futura`);
-      // Sin recibo de papel, el pago se reconoce por crédito, día y orden en ese día.
-      const k = (porDia.get(fecha) ?? 0) + 1;
-      porDia.set(fecha, k);
-      const recibo = f.recibo?.trim()
-        ? `HIS-${numero}-${f.recibo.trim()}`
-        : `HIS-${numero}-${fecha.replaceAll('-', '')}-${k}`;
-      if (filas.some((x) => x.recibo === recibo))
-        throw new ErrorCredito(
-          `Fila ${f.fila}: el recibo ${f.recibo} está repetido en el archivo`,
-        );
-      filas.push({ ...f, fecha, recibo });
-    }
+    const filas = prepararPagos(
+      numero,
+      fechaCredito,
+      credito.cliente.cedula,
+      filasCredito,
+    );
 
     await tx.$queryRaw`SELECT id FROM credito WHERE id = ${credito.id}::uuid FOR UPDATE`;
     const existentes = new Set(
@@ -176,23 +199,7 @@ export class HistorialService {
       await this.anularMigracion(migracion, usuario, tx);
     }
 
-    for (const f of nuevas) {
-      await this.abonos.registrarEnTx(
-        {
-          id: randomUUID(),
-          creditoId: credito.id,
-          monto: aDecimal(aCentavos(f.monto)),
-          formaPago: f.formaPago,
-          // Mediodía en Ecuador: el pago cae en su día en cualquier reporte.
-          fechaHora: new Date(`${f.fecha}T17:00:00Z`).toISOString(),
-          numeroRecibo: f.recibo,
-          observacion:
-            f.observacion?.trim() || 'Historial de cartilla de papel',
-        },
-        usuario,
-        tx,
-      );
-    }
+    await this.registrarPagos(credito.id, nuevas, usuario, tx);
 
     const diferencia = pagadoSinDetalle - sumaNuevas;
     if (migracion.length && nuevas.length && diferencia > 0) {
@@ -219,6 +226,32 @@ export class HistorialService {
       estado: existentes.has(f.recibo) ? 'DUPLICADO' : 'OK',
       creditoNumero: numero,
     }));
+  }
+
+  /** Registra pagos ya preparados (ver prepararPagos), del más antiguo al más reciente. */
+  async registrarPagos(
+    creditoId: string,
+    pagos: PagoNumerado[],
+    usuario: UsuarioSesion,
+    tx: Prisma.TransactionClient,
+  ) {
+    for (const f of pagos) {
+      await this.abonos.registrarEnTx(
+        {
+          id: randomUUID(),
+          creditoId,
+          monto: aDecimal(aCentavos(f.monto)),
+          formaPago: f.formaPago,
+          // Mediodía en Ecuador: el pago cae en su día en cualquier reporte.
+          fechaHora: new Date(`${f.fecha}T17:00:00Z`).toISOString(),
+          numeroRecibo: f.recibo,
+          observacion:
+            f.observacion?.trim() || 'Historial de cartilla de papel',
+        },
+        usuario,
+        tx,
+      );
+    }
   }
 
   /** Anula (no borra) los abonos de migración y devuelve su valor a las cuotas. */

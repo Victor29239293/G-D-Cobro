@@ -8,6 +8,7 @@ import {
 import { CreditosModule } from '../creditos/creditos.module.js';
 import { HistorialService } from './historial.service.js';
 import {
+  DigitarCartillaDto,
   ImportarCreditosDto,
   ImportarHistorialDto,
 } from './importacion.dto.js';
@@ -28,6 +29,14 @@ export class ImportacionController {
     @UsuarioActual() u: UsuarioSesion,
   ) {
     return this.importacion.importar(dto, u);
+  }
+
+  @Post('cartilla')
+  digitarCartilla(
+    @Body() dto: DigitarCartillaDto,
+    @UsuarioActual() u: UsuarioSesion,
+  ) {
+    return this.importacion.digitarCartilla(dto, u);
   }
 
   @Post('historial')

@@ -1,3 +1,4 @@
+import { OmitType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -73,4 +74,24 @@ export class ImportarHistorialDto {
 
   /** Solo valida, sin guardar */
   @IsOptional() @IsBoolean() simular?: boolean;
+}
+
+/** Un pago anotado en la cartilla, digitado en la web. */
+export class PagoCartillaDto {
+  @IsDateString() fecha: string;
+  @IsNumberString() monto: string;
+  @IsOptional() @IsString() recibo?: string;
+  @IsOptional() @IsIn(['EFECTIVO', 'TRANSFERENCIA']) formaPago?:
+    'EFECTIVO' | 'TRANSFERENCIA';
+  @IsOptional() @IsString() observacion?: string;
+}
+
+/** Una cartilla de papel completa: los datos del crédito y todos sus pagos. */
+export class DigitarCartillaDto extends OmitType(FilaImportacionDto, [
+  'saldoActual',
+] as const) {
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => PagoCartillaDto)
+  pagos: PagoCartillaDto[];
 }
