@@ -5,6 +5,10 @@ import bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UsuarioSesion } from './decoradores.js';
 
+// Se compara contra este hash cuando el usuario no existe, para que el tiempo de
+// respuesta no revele qué usuarios existen.
+const HASH_FICTICIO = bcrypt.hashSync('clave-ficticia', 10);
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -18,10 +22,11 @@ export class AuthService {
       where: { usuario },
       include: { cobrador: true },
     });
-    const valido =
-      encontrado &&
-      encontrado.estado === 'ACTIVO' &&
-      (await bcrypt.compare(clave, encontrado.claveHash));
+    const claveOk = await bcrypt.compare(
+      clave,
+      encontrado?.claveHash ?? HASH_FICTICIO,
+    );
+    const valido = encontrado && encontrado.estado === 'ACTIVO' && claveOk;
     if (!valido) throw new UnauthorizedException('Usuario o clave incorrectos');
 
     const sesion: UsuarioSesion = {
@@ -30,6 +35,7 @@ export class AuthService {
       rol: encontrado.rol,
       cobradorId: encontrado.cobrador?.id,
       rutaId: encontrado.cobrador?.rutaId ?? null,
+      v: encontrado.versionSesion,
     };
     return {
       // El cobrador trabaja días sin señal: su sesión dura más (desactivarlo en la web la corta en la próxima sincronización).

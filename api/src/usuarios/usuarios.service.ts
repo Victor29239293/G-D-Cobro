@@ -72,6 +72,11 @@ export class UsuariosService {
         nombre: dto.nombre,
         estado: dto.estado,
         claveHash: dto.clave ? await bcrypt.hash(dto.clave, 10) : undefined,
+        // Con otra clave o desactivado, las sesiones abiertas dejan de valer.
+        versionSesion:
+          dto.clave || (dto.estado && dto.estado !== actual.estado)
+            ? { increment: 1 }
+            : undefined,
         cobrador:
           actual.cobrador &&
           (dto.rutaId !== undefined || dto.telefono !== undefined)

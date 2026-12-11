@@ -5,6 +5,7 @@ import {
   IsString,
   IsUUID,
   Matches,
+  MaxLength,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -24,7 +25,7 @@ export class DatosCobradorDto {
 export class CrearUsuarioDto {
   @IsString() nombre: string;
   @IsString() @Matches(/^[a-z0-9._-]{3,30}$/) usuario: string;
-  @IsString() @MinLength(6) clave: string;
+  @IsString() @MinLength(8) @MaxLength(200) clave: string;
   @IsEnum(Rol) rol: Rol;
   @IsOptional()
   @ValidateNested()
@@ -34,7 +35,7 @@ export class CrearUsuarioDto {
 
 export class ActualizarUsuarioDto {
   @IsOptional() @IsString() nombre?: string;
-  @IsOptional() @IsString() @MinLength(6) clave?: string;
+  @IsOptional() @IsString() @MinLength(8) @MaxLength(200) clave?: string;
   @IsOptional() @IsEnum(EstadoRegistro) estado?: EstadoRegistro;
   @IsOptional() @IsUUID() rutaId?: string;
   @IsOptional() @IsString() telefono?: string;

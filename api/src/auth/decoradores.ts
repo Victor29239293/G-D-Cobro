@@ -11,6 +11,8 @@ export interface UsuarioSesion {
   rol: Rol;
   cobradorId?: string;
   rutaId?: string | null;
+  /** Versión de sesión del usuario al emitir el token. */
+  v?: number;
 }
 
 export const ES_PUBLICO = 'esPublico';

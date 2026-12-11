@@ -144,7 +144,7 @@ function FormUsuario({ inicial, onCerrar }: { inicial: Partial<Usuario>; onCerra
           )}
           <TextField
             type="password"
-            label={nuevo ? 'Clave (mínimo 6)' : 'Nueva clave (dejar vacío para no cambiar)'}
+            label={nuevo ? 'Clave (mínimo 8)' : 'Nueva clave (dejar vacío para no cambiar)'}
             value={f.clave}
             onChange={(e) => setF({ ...f, clave: e.target.value })}
           />
@@ -192,7 +192,7 @@ function FormUsuario({ inicial, onCerrar }: { inicial: Partial<Usuario>; onCerra
         <Button onClick={onCerrar}>Cancelar</Button>
         <Button
           variant="contained"
-          disabled={guardar.isPending || !f.nombre || (nuevo && (!f.usuario || f.clave.length < 6 || (esCobrador && (!f.cedula || !f.prefijoRecibo))))}
+          disabled={guardar.isPending || !f.nombre || (nuevo && (!f.usuario || f.clave.length < 8 || (esCobrador && (!f.cedula || !f.prefijoRecibo))))}
           onClick={() => guardar.mutate()}
         >
           Guardar

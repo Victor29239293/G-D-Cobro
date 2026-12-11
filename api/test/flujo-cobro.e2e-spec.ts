@@ -160,5 +160,36 @@ describe('Flujo de cobro (e2e)', () => {
     await http().get('/api/sync/bajada').set(token).expect(200);
     await http().patch(`/api/usuarios/${nuevo.id}`).set(admin).send({ estado: 'INACTIVO' }).expect(200);
     await http().get('/api/sync/bajada').set(token).expect(401);
+    // Reactivarlo no revive el token anterior.
+    await http().patch(`/api/usuarios/${nuevo.id}`).set(admin).send({ estado: 'ACTIVO' }).expect(200);
+    await http().get('/api/sync/bajada').set(token).expect(401);
+  });
+
+  it('cambiar la clave anula las sesiones abiertas y cambiar la ruta se aplica sin volver a entrar', async () => {
+    const admin = { Authorization: `Bearer ${await login('admin', 'admin123')}` };
+    const sufijo = String(Date.now()).slice(-6);
+    const rutas = (await http().get('/api/rutas').set(admin).expect(200)).body;
+    const nuevo = (
+      await http()
+        .post('/api/usuarios')
+        .set(admin)
+        .send({
+          nombre: 'Temporal',
+          usuario: `tclave${sufijo}`,
+          clave: 'clave123',
+          rol: 'COBRADOR',
+          cobrador: { cedula: `12${sufijo}00`, prefijoRecibo: `C${sufijo.slice(-4)}`, rutaId: rutas[0].id },
+        })
+        .expect(201)
+    ).body;
+    const token = { Authorization: `Bearer ${await login(`tclave${sufijo}`, 'clave123')}` };
+
+    await http().patch(`/api/usuarios/${nuevo.id}`).set(admin).send({ rutaId: rutas[1].id }).expect(200);
+    expect((await http().get('/api/auth/yo').set(token).expect(200)).body.rutaId).toBe(rutas[1].id);
+
+    await http().patch(`/api/usuarios/${nuevo.id}`).set(admin).send({ clave: 'otraclave456' }).expect(200);
+    await http().get('/api/auth/yo').set(token).expect(401);
+    const nuevoToken = { Authorization: `Bearer ${await login(`tclave${sufijo}`, 'otraclave456')}` };
+    await http().get('/api/auth/yo').set(nuevoToken).expect(200);
   });
 });

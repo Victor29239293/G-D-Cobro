@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -50,6 +51,10 @@ class SesionNotifier extends AsyncNotifier<Sesion?> {
   }
 
   Future<void> entrar(String servidor, String usuario, String clave) async {
+    // En la versión publicada la clave y los datos de clientes solo viajan cifrados.
+    if (kReleaseMode && !servidor.startsWith('https://')) {
+      throw ErrorConexion('La dirección del servidor debe empezar con https://');
+    }
     final r = await ApiCobro(servidor: servidor).login(usuario, clave);
     final u = r['usuario'] as Map<String, dynamic>;
     if (u['rol'] != 'COBRADOR') throw ErrorConexion('Esta app es solo para cobradores');

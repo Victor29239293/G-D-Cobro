@@ -13,6 +13,10 @@
 import { randomUUID } from 'node:crypto';
 
 const API = `${process.env.API_URL ?? 'http://localhost:3000'}/api`;
+// Nunca contra un servidor real: los datos de prueba se mezclarían con los de los clientes.
+if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(process.env.API_URL ?? 'http://localhost:3000')) {
+  throw new Error('db:pruebas solo se ejecuta contra una API local (localhost)');
+}
 const CLIENTES = 40;
 const CREDITOS = 250;
 

@@ -1,0 +1,13 @@
+# Nada de secretos, dependencias locales ni compilaciones viejas dentro de la imagen.
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/*.tsbuildinfo
+api/src/generated
+app
+.git
+.github
+**/.claude

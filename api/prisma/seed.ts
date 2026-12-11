@@ -1,7 +1,10 @@
 /**
  * Datos iniciales para desarrollo: un administrador, una secretaria,
  * 3 rutas con sus sectores y un cobrador por ruta.
- * Claves de prueba: "admin123", "secre123", "cobra123". Cámbielas en producción.
+ * Claves de prueba: "admin123", "secre123", "cobra123".
+ *
+ * En producción (NODE_ENV=production) solo crea el administrador, con la clave de
+ * ADMIN_CLAVE (mínimo 12 caracteres); rutas, secretaría y cobradores se crean desde la web.
  */
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -19,6 +22,14 @@ async function usuario(usuario: string, nombre: string, clave: string, rol: 'ADM
 }
 
 async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    const clave = process.env.ADMIN_CLAVE ?? '';
+    if (clave.length < 12) throw new Error('Defina ADMIN_CLAVE con al menos 12 caracteres');
+    await usuario(process.env.ADMIN_USUARIO ?? 'admin', 'Administrador', clave, 'ADMINISTRADOR');
+    console.log('Administrador creado. Borre ADMIN_CLAVE de las variables de entorno.');
+    return;
+  }
+
   await usuario('admin', 'Administrador', 'admin123', 'ADMINISTRADOR');
   await usuario('secretaria', 'Secretaría', 'secre123', 'SECRETARIA');
 

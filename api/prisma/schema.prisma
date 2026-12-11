@@ -69,6 +69,8 @@ model Usuario {
   estado        EstadoRegistro @default(ACTIVO)
   creadoEn      DateTime       @default(now()) @map("creado_en")
   actualizadoEn DateTime       @updatedAt @map("actualizado_en")
+  /// Sube al cambiar la clave o el estado; los tokens con otra versión dejan de valer.
+  versionSesion Int            @default(0) @map("version_sesion")
 
   cobrador        Cobrador?
   abonosAnulados  Abono[]       @relation("AbonoAnuladoPor")
