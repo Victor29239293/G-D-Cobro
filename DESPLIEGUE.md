@@ -28,13 +28,16 @@ al arrancar el contenedor y Railway espera a que `/api/salud` responda antes de 
 ## 3. Primer administrador
 
 En producción el seed **solo** crea el administrador, con una clave que usted elige
-(no existen `admin123`, `secre123` ni `cobra123`). Desde su PC, con la CLI de Railway:
+(no existen `admin123`, `secre123` ni `cobra123`). Sin terminal ni SSH:
 
-```
-railway ssh
-ADMIN_CLAVE='una-clave-larga-y-unica' npm run db:seed
-exit
-```
+1. En el servicio de la API → **Variables**, agregue `ADMIN_CLAVE` con una clave de 12 o más
+   caracteres. Railway redespliega solo; al arrancar se crea el usuario `admin`.
+2. Cuando el despliegue esté en verde, **borre** la variable `ADMIN_CLAVE` (se redespliega otra
+   vez, sin efecto sobre el administrador ya creado).
+
+Si la clave tiene menos de 12 caracteres el despliegue falla y queda la versión anterior; el
+error se ve en los logs. Con SSH disponible también vale
+`railway ssh` y dentro `ADMIN_CLAVE='...' npm run db:seed`.
 
 Entre a la web con `admin` y esa clave, y cree desde **Usuarios** la secretaría, las rutas y
 los cobradores (claves de mínimo 8 caracteres). **Nunca** ejecute `npm run db:pruebas` contra

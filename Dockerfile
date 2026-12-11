@@ -37,4 +37,6 @@ USER node
 EXPOSE 3000
 # Las migraciones se aplican al arrancar (son idempotentes); si fallan, la API no arranca
 # y Railway mantiene la versión anterior porque /api/salud no responde.
-CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main.js"]
+# Con ADMIN_CLAVE definida se crea el primer administrador (el seed no toca uno existente);
+# así no hace falta SSH. Bórrela de las variables después.
+CMD ["sh", "-c", "npx prisma migrate deploy && if [ -n \"$ADMIN_CLAVE\" ]; then npm run db:seed; fi && exec node dist/main.js"]
