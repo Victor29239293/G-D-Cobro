@@ -97,6 +97,24 @@ class Visitas extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Problema reportado por el cobrador. `estado` y `resolucion` los pone el supervisor en el servidor.
+class Problemas extends Table {
+  TextColumn get id => text()();
+  TextColumn get clienteId => text()();
+  TextColumn get creditoId => text().nullable()();
+  TextColumn get tipo => text()();
+  TextColumn get descripcion => text()();
+  DateTimeColumn get fechaHora => dateTime()();
+  RealColumn get latitud => real().nullable()();
+  RealColumn get longitud => real().nullable()();
+  TextColumn get estado => text().withDefault(const Constant('ABIERTO'))();
+  TextColumn get resolucion => text().nullable()();
+  IntColumn get estadoSync => intEnum<EstadoSync>()();
+  TextColumn get errorSync => text().nullable()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Valores sueltos: hora de la última bajada, prefijo y correlativo de recibos, días de la ruta.
 class Ajustes extends Table {
   TextColumn get clave => text()();
@@ -105,7 +123,7 @@ class Ajustes extends Table {
   Set<Column> get primaryKey => {clave};
 }
 
-@DriftDatabase(tables: [Sectores, Clientes, Creditos, Cuotas, Abonos, Visitas, Ajustes])
+@DriftDatabase(tables: [Sectores, Clientes, Creditos, Cuotas, Abonos, Visitas, Problemas, Ajustes])
 class BaseLocal extends _$BaseLocal {
   BaseLocal(super.e);
 
@@ -121,7 +139,14 @@ class BaseLocal extends _$BaseLocal {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, desde, _) async {
+          if (desde < 2) await m.createTable(problemas);
+        },
+      );
 
   Future<String?> ajuste(String clave) async =>
       (await (select(ajustes)..where((a) => a.clave.equals(clave))).getSingleOrNull())?.valor;

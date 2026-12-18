@@ -78,7 +78,7 @@ class _LoginPantallaState extends ConsumerState<LoginPantalla> {
                   children: [
                     Text('G&D Cobro', style: tema.textTheme.headlineMedium!.copyWith(color: colores.primary, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text('Ingreso de cobradores', style: tema.textTheme.bodyLarge!.copyWith(color: colores.onSurfaceVariant)),
+                    Text('Cobradores y supervisor', style: tema.textTheme.bodyLarge!.copyWith(color: colores.onSurfaceVariant)),
                     const SizedBox(height: 32),
                     TextField(
                       controller: _usuario,

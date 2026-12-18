@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../dominio/lista_del_dia.dart';
 import '../dominio/reglas.dart';
 import '../estado/proveedores.dart';
-import 'cartilla.dart';
 import 'comun.dart';
 import 'resumen.dart';
+import 'sector.dart';
 import 'tema.dart';
 
 class InicioPantalla extends ConsumerStatefulWidget {
@@ -39,13 +39,7 @@ class _InicioPantallaState extends ConsumerState<InicioPantalla> with WidgetsBin
     if (estado == AppLifecycleState.resumed) _sincronizar(silencioso: true);
   }
 
-  Future<void> _sincronizar({bool silencioso = false}) async {
-    final r = await ref.read(sincronizacionProvider.notifier).sincronizar();
-    if (!mounted || r == null) return;
-    if (!r.ok && !silencioso) aviso(context, 'No se pudo sincronizar: ${r.error}', error: true);
-    if (r.ok && !silencioso) aviso(context, r.subidos > 0 ? 'Sincronizado: ${r.subidos} registros subidos' : 'Ruta actualizada');
-    if (r.rechazados > 0) aviso(context, '${r.rechazados} registros fueron rechazados por el servidor. Revise el resumen del día.', error: true);
-  }
+  Future<void> _sincronizar({bool silencioso = false}) => sincronizarConAviso(context, ref, silencioso: silencioso);
 
   void _limpiarBusqueda() {
     _buscador.clear();
@@ -158,47 +152,49 @@ class _InicioPantallaState extends ConsumerState<InicioPantalla> with WidgetsBin
                   busqueda: _busqueda,
                 );
                 if (items.isEmpty) return _vacio(lista.isEmpty, tipo, sync.enCurso);
-                final porCobrar = items.where((i) => !i.pagoHoy && !i.situacion.alDia).length;
-                final pagaron = items.where((i) => i.pagoHoy).length;
                 return RefreshIndicator(
                   onRefresh: () => _sincronizar(),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    itemCount: items.length + 1,
-                    itemBuilder: (context, i) {
-                      if (i == 0) {
-                        return Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                          child: Text(
-                            _busqueda.isEmpty
-                                ? '$porCobrar por cobrar · $pagaron pagaron hoy · ${items.length} en total'
-                                : '${items.length} ${items.length == 1 ? 'resultado' : 'resultados'}',
-                            style: tema.textTheme.labelLarge!.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                          ),
-                        );
-                      }
-                      final item = items[i - 1];
-                      final anterior = i > 1 ? items[i - 2] : null;
-                      final sector = item.vista.sector?.nombre ?? 'Sin sector';
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (anterior == null || anterior.vista.sector?.id != item.vista.sector?.id)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                              child: Text(sector, style: tema.textTheme.titleSmall!.copyWith(color: tema.colorScheme.primary)),
-                            ),
-                          _TarjetaCliente(item: item),
-                        ],
-                      );
-                    },
-                  ),
+                  child: _busqueda.isEmpty ? _sectores(items) : _resultados(items),
                 );
               },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Sin búsqueda: el avance del día y un acceso por sector.
+  Widget _sectores(List<ItemDelDia> items) {
+    final sectores = resumenPorSector(items);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        _ResumenDia(items: items),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+          child: Text('Sectores', style: Theme.of(context).textTheme.titleSmall!.copyWith(color: Theme.of(context).colorScheme.primary)),
+        ),
+        for (final s in sectores) ...[_TarjetaSector(resumen: s), const SizedBox(height: 8)],
+      ],
+    );
+  }
+
+  /// Con búsqueda: resultados de toda la ruta, indicando el sector de cada uno.
+  Widget _resultados(List<ItemDelDia> items) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      itemCount: items.length + 1,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (context, i) => i == 0
+          ? Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                '${items.length} ${items.length == 1 ? 'resultado' : 'resultados'}',
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            )
+          : TarjetaCliente(item: items[i - 1], mostrarSector: true),
     );
   }
 
@@ -231,65 +227,111 @@ class _InicioPantallaState extends ConsumerState<InicioPantalla> with WidgetsBin
   }
 }
 
-class _TarjetaCliente extends StatelessWidget {
-  const _TarjetaCliente({required this.item});
-  final ItemDelDia item;
+/// Cuánto se cobró hoy y cuántos de los que debían ya pagaron.
+class _ResumenDia extends StatelessWidget {
+  const _ResumenDia({required this.items});
+  final List<ItemDelDia> items;
 
   @override
   Widget build(BuildContext context) {
-    final v = item.vista;
-    final s = item.situacion;
+    final tema = Theme.of(context);
+    final colores = tema.colorScheme;
+    final cobrado = items.fold(0, (t, i) => t + i.cobradoHoy);
+    final pagaron = items.where((i) => i.pagoHoy).length;
+    final porCobrar = items.where((i) => i.porCobrar).length;
+    final meta = pagaron + porCobrar;
+
+    return Card(
+      color: colores.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Cobrado hoy', style: tema.textTheme.labelLarge!.copyWith(color: colores.onPrimaryContainer)),
+          Text(dinero(cobrado), style: tema.textTheme.headlineMedium!.merge(cifras).copyWith(color: colores.onPrimaryContainer, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: meta == 0 ? 1 : pagaron / meta,
+              minHeight: 8,
+              color: colores.primary,
+              backgroundColor: colores.onPrimaryContainer.withValues(alpha: 0.12),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            porCobrar == 0 ? 'Ruta completa: no queda nadie por cobrar' : '$pagaron de $meta pagaron · faltan $porCobrar',
+            style: tema.textTheme.bodyMedium!.copyWith(color: colores.onPrimaryContainer),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _TarjetaSector extends StatelessWidget {
+  const _TarjetaSector({required this.resumen});
+  final ResumenSector resumen;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = resumen;
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
     final estado = context.estado;
-    final hoy = hoyEcuador();
-    final inicioHoy = DateTime.utc(hoy.year, hoy.month, hoy.day, 5);
-    // Lo que el cobrador necesita de un vistazo: a quién, dónde, cuánto cobrar o cuánto ya pagó.
-    final monto = item.pagoHoy
-        ? v.abonosVigentes.where((a) => !a.fechaHora.toUtc().isBefore(inicioHoy)).fold(0, (t, a) => t + a.monto)
-        : (v.porVisita < v.credito.saldo ? v.porVisita : v.credito.saldo);
-    final montoColor = item.pagoHoy ? estado.exito : colores.onSurface;
-    final montoTexto = item.pagoHoy ? 'pagó hoy' : textoFrecuencia(v.frecuencia).toLowerCase();
+    final meta = r.pagaron + r.porCobrar;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CartillaPantalla(creditoId: v.credito.id))),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${v.cliente.apellidos} ${v.cliente.nombres}', style: tema.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 2),
-                  Text(
-                    'N.º ${v.credito.numero} · ${v.cliente.direccion}',
-                    style: tema.textTheme.bodyMedium!.copyWith(color: colores.onSurfaceVariant),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SectorPantalla(sectorId: r.id, nombre: r.nombre))),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 8, 14),
+          child: Row(children: [
+            // Lo que falta en el sector, o un visto si ya terminó.
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: r.terminado ? estado.exito.withValues(alpha: 0.14) : colores.secondaryContainer,
+              child: r.terminado
+                  ? Icon(Icons.check_rounded, color: estado.exito)
+                  : Text('${r.porCobrar}', style: tema.textTheme.titleMedium!.merge(cifras).copyWith(color: colores.onSecondaryContainer, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(r.nombre, style: tema.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    r.terminado ? 'Completo' : '${r.porCobrar} por cobrar',
+                    '${r.pagaron} pagaron',
+                    '${r.total} clientes',
+                  ].join(' · '),
+                  style: tema.textTheme.bodySmall!.copyWith(color: colores.onSurfaceVariant),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: meta == 0 ? 1 : r.pagaron / meta,
+                    minHeight: 5,
+                    color: r.terminado ? estado.exito : colores.primary,
+                    backgroundColor: colores.surfaceContainerHighest,
                   ),
+                ),
+                if (r.atrasados > 0) ...[
                   const SizedBox(height: 8),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    if (s.atrasado > 0) Etiqueta('Atrasado ${dinero(s.atrasado)}', color: colores.error, icono: Icons.warning_amber_rounded),
-                    if (!item.pagoHoy && s.faltaMesActual > 0) Etiqueta('Falta del mes ${dinero(s.faltaMesActual)}', color: estado.aviso),
-                    if (s.alDia && !item.pagoHoy) Etiqueta('Al día', color: estado.exito),
-                  ]),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(dinero(monto), style: tema.textTheme.titleLarge!.merge(cifras).copyWith(color: montoColor, fontWeight: FontWeight.w700)),
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (item.pagoHoy) ...[Icon(Icons.check, size: 14, color: estado.exito), const SizedBox(width: 2)],
-                  Text(montoTexto, style: tema.textTheme.labelMedium!.copyWith(color: item.pagoHoy ? estado.exito : colores.onSurfaceVariant)),
-                ]),
-                const SizedBox(height: 6),
-                Text('saldo ${dinero(v.credito.saldo)}', style: tema.textTheme.bodySmall!.merge(cifras).copyWith(color: colores.onSurfaceVariant)),
+                  Etiqueta('${r.atrasados} con atraso', color: colores.error, icono: Icons.warning_amber_rounded),
+                ],
               ]),
+            ),
+            const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              if (r.cobradoHoy > 0)
+                Text(dinero(r.cobradoHoy), style: tema.textTheme.titleSmall!.merge(cifras).copyWith(color: estado.exito, fontWeight: FontWeight.w700)),
+              Icon(Icons.chevron_right, color: colores.onSurfaceVariant),
             ]),
-          ),
+          ]),
         ),
       ),
     );

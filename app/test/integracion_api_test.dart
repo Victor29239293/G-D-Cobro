@@ -13,6 +13,31 @@ import 'package:gd_cobro/datos/sincronizacion.dart';
 const servidor = String.fromEnvironment('API_URL');
 
 void main() {
+  test('el cobrador reporta un problema y recibe la resolución del supervisor', () async {
+    final login = await ApiCobro(servidor: servidor).login('cobrador1', 'cobra123');
+    final db = BaseLocal(NativeDatabase.memory());
+    final repo = Repositorio(db);
+    final sync = Sincronizador(repo, ApiCobro(servidor: servidor, token: login['accessToken'] as String));
+    expect((await sync.sincronizar()).ok, isTrue);
+    final v = (await repo.cartera()).first;
+
+    await repo.reportarProblema(clienteId: v.cliente.id, creditoId: v.credito.id, tipo: 'RECLAMO_SALDO', descripcion: 'Dice que ya pagó la cuota 3');
+    var r = await sync.sincronizar();
+    expect((r.ok, r.subidos), (true, 1), reason: r.error);
+    final id = (await repo.observarProblemas(v.cliente.id).first).first.id;
+
+    final admin = await ApiCobro(servidor: servidor).login('admin', 'admin123');
+    final supervisor = ApiCobro(servidor: servidor, token: admin['accessToken'] as String);
+    expect((await supervisor.problemas(estado: 'ABIERTO')).any((p) => p['id'] == id), isTrue);
+    await supervisor.cambiarEstadoProblema(id, 'RESUELTO', resolucion: 'Se revisó el recibo: el saldo está correcto');
+
+    r = await sync.sincronizar();
+    expect(r.ok, isTrue, reason: r.error);
+    final p = (await repo.observarProblemas(v.cliente.id).first).firstWhere((x) => x.id == id);
+    expect((p.estado, p.resolucion), ('RESUELTO', 'Se revisó el recibo: el saldo está correcto'));
+    await db.close();
+  });
+
   test('login, bajada de la ruta, abono sin señal y subida idempotente', () async {
     final login = await ApiCobro(servidor: servidor).login('cobrador1', 'cobra123');
     final api = ApiCobro(servidor: servidor, token: login['accessToken'] as String);

@@ -40,4 +40,13 @@ class ApiCobro {
       _llamar(() => _dio.get('/sync/bajada', queryParameters: {'desde': ?desde}));
 
   Future<Map<String, dynamic>> subida(Map<String, dynamic> paquete) => _llamar(() => _dio.post('/sync/subida', data: paquete));
+
+  // ---------------- Supervisor ----------------
+
+  Future<List<dynamic>> problemas({String? estado}) => _llamar(() => _dio.get('/problemas', queryParameters: {'estado': ?estado}));
+
+  Future<Map<String, dynamic>> problema(String id) => _llamar(() => _dio.get('/problemas/$id'));
+
+  Future<Map<String, dynamic>> cambiarEstadoProblema(String id, String estado, {String? resolucion}) =>
+      _llamar(() => _dio.patch('/problemas/$id/estado', data: {'estado': estado, 'resolucion': ?resolucion}));
 }

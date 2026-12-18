@@ -3373,6 +3373,723 @@ class VisitasCompanion extends UpdateCompanion<Visita> {
   }
 }
 
+class $ProblemasTable extends Problemas
+    with TableInfo<$ProblemasTable, Problema> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProblemasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clienteIdMeta = const VerificationMeta(
+    'clienteId',
+  );
+  @override
+  late final GeneratedColumn<String> clienteId = GeneratedColumn<String>(
+    'cliente_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creditoIdMeta = const VerificationMeta(
+    'creditoId',
+  );
+  @override
+  late final GeneratedColumn<String> creditoId = GeneratedColumn<String>(
+    'credito_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descripcionMeta = const VerificationMeta(
+    'descripcion',
+  );
+  @override
+  late final GeneratedColumn<String> descripcion = GeneratedColumn<String>(
+    'descripcion',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fechaHoraMeta = const VerificationMeta(
+    'fechaHora',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fechaHora = GeneratedColumn<DateTime>(
+    'fecha_hora',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudMeta = const VerificationMeta(
+    'latitud',
+  );
+  @override
+  late final GeneratedColumn<double> latitud = GeneratedColumn<double>(
+    'latitud',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudMeta = const VerificationMeta(
+    'longitud',
+  );
+  @override
+  late final GeneratedColumn<double> longitud = GeneratedColumn<double>(
+    'longitud',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ABIERTO'),
+  );
+  static const VerificationMeta _resolucionMeta = const VerificationMeta(
+    'resolucion',
+  );
+  @override
+  late final GeneratedColumn<String> resolucion = GeneratedColumn<String>(
+    'resolucion',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<EstadoSync, int> estadoSync =
+      GeneratedColumn<int>(
+        'estado_sync',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<EstadoSync>($ProblemasTable.$converterestadoSync);
+  static const VerificationMeta _errorSyncMeta = const VerificationMeta(
+    'errorSync',
+  );
+  @override
+  late final GeneratedColumn<String> errorSync = GeneratedColumn<String>(
+    'error_sync',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clienteId,
+    creditoId,
+    tipo,
+    descripcion,
+    fechaHora,
+    latitud,
+    longitud,
+    estado,
+    resolucion,
+    estadoSync,
+    errorSync,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'problemas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Problema> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('cliente_id')) {
+      context.handle(
+        _clienteIdMeta,
+        clienteId.isAcceptableOrUnknown(data['cliente_id']!, _clienteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clienteIdMeta);
+    }
+    if (data.containsKey('credito_id')) {
+      context.handle(
+        _creditoIdMeta,
+        creditoId.isAcceptableOrUnknown(data['credito_id']!, _creditoIdMeta),
+      );
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('descripcion')) {
+      context.handle(
+        _descripcionMeta,
+        descripcion.isAcceptableOrUnknown(
+          data['descripcion']!,
+          _descripcionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_descripcionMeta);
+    }
+    if (data.containsKey('fecha_hora')) {
+      context.handle(
+        _fechaHoraMeta,
+        fechaHora.isAcceptableOrUnknown(data['fecha_hora']!, _fechaHoraMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaHoraMeta);
+    }
+    if (data.containsKey('latitud')) {
+      context.handle(
+        _latitudMeta,
+        latitud.isAcceptableOrUnknown(data['latitud']!, _latitudMeta),
+      );
+    }
+    if (data.containsKey('longitud')) {
+      context.handle(
+        _longitudMeta,
+        longitud.isAcceptableOrUnknown(data['longitud']!, _longitudMeta),
+      );
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('resolucion')) {
+      context.handle(
+        _resolucionMeta,
+        resolucion.isAcceptableOrUnknown(data['resolucion']!, _resolucionMeta),
+      );
+    }
+    if (data.containsKey('error_sync')) {
+      context.handle(
+        _errorSyncMeta,
+        errorSync.isAcceptableOrUnknown(data['error_sync']!, _errorSyncMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Problema map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Problema(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clienteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cliente_id'],
+      )!,
+      creditoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}credito_id'],
+      ),
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      descripcion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descripcion'],
+      )!,
+      fechaHora: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha_hora'],
+      )!,
+      latitud: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitud'],
+      ),
+      longitud: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitud'],
+      ),
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      resolucion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolucion'],
+      ),
+      estadoSync: $ProblemasTable.$converterestadoSync.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}estado_sync'],
+        )!,
+      ),
+      errorSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_sync'],
+      ),
+    );
+  }
+
+  @override
+  $ProblemasTable createAlias(String alias) {
+    return $ProblemasTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<EstadoSync, int, int> $converterestadoSync =
+      const EnumIndexConverter<EstadoSync>(EstadoSync.values);
+}
+
+class Problema extends DataClass implements Insertable<Problema> {
+  final String id;
+  final String clienteId;
+  final String? creditoId;
+  final String tipo;
+  final String descripcion;
+  final DateTime fechaHora;
+  final double? latitud;
+  final double? longitud;
+  final String estado;
+  final String? resolucion;
+  final EstadoSync estadoSync;
+  final String? errorSync;
+  const Problema({
+    required this.id,
+    required this.clienteId,
+    this.creditoId,
+    required this.tipo,
+    required this.descripcion,
+    required this.fechaHora,
+    this.latitud,
+    this.longitud,
+    required this.estado,
+    this.resolucion,
+    required this.estadoSync,
+    this.errorSync,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['cliente_id'] = Variable<String>(clienteId);
+    if (!nullToAbsent || creditoId != null) {
+      map['credito_id'] = Variable<String>(creditoId);
+    }
+    map['tipo'] = Variable<String>(tipo);
+    map['descripcion'] = Variable<String>(descripcion);
+    map['fecha_hora'] = Variable<DateTime>(fechaHora);
+    if (!nullToAbsent || latitud != null) {
+      map['latitud'] = Variable<double>(latitud);
+    }
+    if (!nullToAbsent || longitud != null) {
+      map['longitud'] = Variable<double>(longitud);
+    }
+    map['estado'] = Variable<String>(estado);
+    if (!nullToAbsent || resolucion != null) {
+      map['resolucion'] = Variable<String>(resolucion);
+    }
+    {
+      map['estado_sync'] = Variable<int>(
+        $ProblemasTable.$converterestadoSync.toSql(estadoSync),
+      );
+    }
+    if (!nullToAbsent || errorSync != null) {
+      map['error_sync'] = Variable<String>(errorSync);
+    }
+    return map;
+  }
+
+  ProblemasCompanion toCompanion(bool nullToAbsent) {
+    return ProblemasCompanion(
+      id: Value(id),
+      clienteId: Value(clienteId),
+      creditoId: creditoId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creditoId),
+      tipo: Value(tipo),
+      descripcion: Value(descripcion),
+      fechaHora: Value(fechaHora),
+      latitud: latitud == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitud),
+      longitud: longitud == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitud),
+      estado: Value(estado),
+      resolucion: resolucion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolucion),
+      estadoSync: Value(estadoSync),
+      errorSync: errorSync == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorSync),
+    );
+  }
+
+  factory Problema.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Problema(
+      id: serializer.fromJson<String>(json['id']),
+      clienteId: serializer.fromJson<String>(json['clienteId']),
+      creditoId: serializer.fromJson<String?>(json['creditoId']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      descripcion: serializer.fromJson<String>(json['descripcion']),
+      fechaHora: serializer.fromJson<DateTime>(json['fechaHora']),
+      latitud: serializer.fromJson<double?>(json['latitud']),
+      longitud: serializer.fromJson<double?>(json['longitud']),
+      estado: serializer.fromJson<String>(json['estado']),
+      resolucion: serializer.fromJson<String?>(json['resolucion']),
+      estadoSync: $ProblemasTable.$converterestadoSync.fromJson(
+        serializer.fromJson<int>(json['estadoSync']),
+      ),
+      errorSync: serializer.fromJson<String?>(json['errorSync']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'clienteId': serializer.toJson<String>(clienteId),
+      'creditoId': serializer.toJson<String?>(creditoId),
+      'tipo': serializer.toJson<String>(tipo),
+      'descripcion': serializer.toJson<String>(descripcion),
+      'fechaHora': serializer.toJson<DateTime>(fechaHora),
+      'latitud': serializer.toJson<double?>(latitud),
+      'longitud': serializer.toJson<double?>(longitud),
+      'estado': serializer.toJson<String>(estado),
+      'resolucion': serializer.toJson<String?>(resolucion),
+      'estadoSync': serializer.toJson<int>(
+        $ProblemasTable.$converterestadoSync.toJson(estadoSync),
+      ),
+      'errorSync': serializer.toJson<String?>(errorSync),
+    };
+  }
+
+  Problema copyWith({
+    String? id,
+    String? clienteId,
+    Value<String?> creditoId = const Value.absent(),
+    String? tipo,
+    String? descripcion,
+    DateTime? fechaHora,
+    Value<double?> latitud = const Value.absent(),
+    Value<double?> longitud = const Value.absent(),
+    String? estado,
+    Value<String?> resolucion = const Value.absent(),
+    EstadoSync? estadoSync,
+    Value<String?> errorSync = const Value.absent(),
+  }) => Problema(
+    id: id ?? this.id,
+    clienteId: clienteId ?? this.clienteId,
+    creditoId: creditoId.present ? creditoId.value : this.creditoId,
+    tipo: tipo ?? this.tipo,
+    descripcion: descripcion ?? this.descripcion,
+    fechaHora: fechaHora ?? this.fechaHora,
+    latitud: latitud.present ? latitud.value : this.latitud,
+    longitud: longitud.present ? longitud.value : this.longitud,
+    estado: estado ?? this.estado,
+    resolucion: resolucion.present ? resolucion.value : this.resolucion,
+    estadoSync: estadoSync ?? this.estadoSync,
+    errorSync: errorSync.present ? errorSync.value : this.errorSync,
+  );
+  Problema copyWithCompanion(ProblemasCompanion data) {
+    return Problema(
+      id: data.id.present ? data.id.value : this.id,
+      clienteId: data.clienteId.present ? data.clienteId.value : this.clienteId,
+      creditoId: data.creditoId.present ? data.creditoId.value : this.creditoId,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      descripcion: data.descripcion.present
+          ? data.descripcion.value
+          : this.descripcion,
+      fechaHora: data.fechaHora.present ? data.fechaHora.value : this.fechaHora,
+      latitud: data.latitud.present ? data.latitud.value : this.latitud,
+      longitud: data.longitud.present ? data.longitud.value : this.longitud,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      resolucion: data.resolucion.present
+          ? data.resolucion.value
+          : this.resolucion,
+      estadoSync: data.estadoSync.present
+          ? data.estadoSync.value
+          : this.estadoSync,
+      errorSync: data.errorSync.present ? data.errorSync.value : this.errorSync,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Problema(')
+          ..write('id: $id, ')
+          ..write('clienteId: $clienteId, ')
+          ..write('creditoId: $creditoId, ')
+          ..write('tipo: $tipo, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('fechaHora: $fechaHora, ')
+          ..write('latitud: $latitud, ')
+          ..write('longitud: $longitud, ')
+          ..write('estado: $estado, ')
+          ..write('resolucion: $resolucion, ')
+          ..write('estadoSync: $estadoSync, ')
+          ..write('errorSync: $errorSync')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    clienteId,
+    creditoId,
+    tipo,
+    descripcion,
+    fechaHora,
+    latitud,
+    longitud,
+    estado,
+    resolucion,
+    estadoSync,
+    errorSync,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Problema &&
+          other.id == this.id &&
+          other.clienteId == this.clienteId &&
+          other.creditoId == this.creditoId &&
+          other.tipo == this.tipo &&
+          other.descripcion == this.descripcion &&
+          other.fechaHora == this.fechaHora &&
+          other.latitud == this.latitud &&
+          other.longitud == this.longitud &&
+          other.estado == this.estado &&
+          other.resolucion == this.resolucion &&
+          other.estadoSync == this.estadoSync &&
+          other.errorSync == this.errorSync);
+}
+
+class ProblemasCompanion extends UpdateCompanion<Problema> {
+  final Value<String> id;
+  final Value<String> clienteId;
+  final Value<String?> creditoId;
+  final Value<String> tipo;
+  final Value<String> descripcion;
+  final Value<DateTime> fechaHora;
+  final Value<double?> latitud;
+  final Value<double?> longitud;
+  final Value<String> estado;
+  final Value<String?> resolucion;
+  final Value<EstadoSync> estadoSync;
+  final Value<String?> errorSync;
+  final Value<int> rowid;
+  const ProblemasCompanion({
+    this.id = const Value.absent(),
+    this.clienteId = const Value.absent(),
+    this.creditoId = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.descripcion = const Value.absent(),
+    this.fechaHora = const Value.absent(),
+    this.latitud = const Value.absent(),
+    this.longitud = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.resolucion = const Value.absent(),
+    this.estadoSync = const Value.absent(),
+    this.errorSync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProblemasCompanion.insert({
+    required String id,
+    required String clienteId,
+    this.creditoId = const Value.absent(),
+    required String tipo,
+    required String descripcion,
+    required DateTime fechaHora,
+    this.latitud = const Value.absent(),
+    this.longitud = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.resolucion = const Value.absent(),
+    required EstadoSync estadoSync,
+    this.errorSync = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       clienteId = Value(clienteId),
+       tipo = Value(tipo),
+       descripcion = Value(descripcion),
+       fechaHora = Value(fechaHora),
+       estadoSync = Value(estadoSync);
+  static Insertable<Problema> custom({
+    Expression<String>? id,
+    Expression<String>? clienteId,
+    Expression<String>? creditoId,
+    Expression<String>? tipo,
+    Expression<String>? descripcion,
+    Expression<DateTime>? fechaHora,
+    Expression<double>? latitud,
+    Expression<double>? longitud,
+    Expression<String>? estado,
+    Expression<String>? resolucion,
+    Expression<int>? estadoSync,
+    Expression<String>? errorSync,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clienteId != null) 'cliente_id': clienteId,
+      if (creditoId != null) 'credito_id': creditoId,
+      if (tipo != null) 'tipo': tipo,
+      if (descripcion != null) 'descripcion': descripcion,
+      if (fechaHora != null) 'fecha_hora': fechaHora,
+      if (latitud != null) 'latitud': latitud,
+      if (longitud != null) 'longitud': longitud,
+      if (estado != null) 'estado': estado,
+      if (resolucion != null) 'resolucion': resolucion,
+      if (estadoSync != null) 'estado_sync': estadoSync,
+      if (errorSync != null) 'error_sync': errorSync,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProblemasCompanion copyWith({
+    Value<String>? id,
+    Value<String>? clienteId,
+    Value<String?>? creditoId,
+    Value<String>? tipo,
+    Value<String>? descripcion,
+    Value<DateTime>? fechaHora,
+    Value<double?>? latitud,
+    Value<double?>? longitud,
+    Value<String>? estado,
+    Value<String?>? resolucion,
+    Value<EstadoSync>? estadoSync,
+    Value<String?>? errorSync,
+    Value<int>? rowid,
+  }) {
+    return ProblemasCompanion(
+      id: id ?? this.id,
+      clienteId: clienteId ?? this.clienteId,
+      creditoId: creditoId ?? this.creditoId,
+      tipo: tipo ?? this.tipo,
+      descripcion: descripcion ?? this.descripcion,
+      fechaHora: fechaHora ?? this.fechaHora,
+      latitud: latitud ?? this.latitud,
+      longitud: longitud ?? this.longitud,
+      estado: estado ?? this.estado,
+      resolucion: resolucion ?? this.resolucion,
+      estadoSync: estadoSync ?? this.estadoSync,
+      errorSync: errorSync ?? this.errorSync,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clienteId.present) {
+      map['cliente_id'] = Variable<String>(clienteId.value);
+    }
+    if (creditoId.present) {
+      map['credito_id'] = Variable<String>(creditoId.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (descripcion.present) {
+      map['descripcion'] = Variable<String>(descripcion.value);
+    }
+    if (fechaHora.present) {
+      map['fecha_hora'] = Variable<DateTime>(fechaHora.value);
+    }
+    if (latitud.present) {
+      map['latitud'] = Variable<double>(latitud.value);
+    }
+    if (longitud.present) {
+      map['longitud'] = Variable<double>(longitud.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (resolucion.present) {
+      map['resolucion'] = Variable<String>(resolucion.value);
+    }
+    if (estadoSync.present) {
+      map['estado_sync'] = Variable<int>(
+        $ProblemasTable.$converterestadoSync.toSql(estadoSync.value),
+      );
+    }
+    if (errorSync.present) {
+      map['error_sync'] = Variable<String>(errorSync.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProblemasCompanion(')
+          ..write('id: $id, ')
+          ..write('clienteId: $clienteId, ')
+          ..write('creditoId: $creditoId, ')
+          ..write('tipo: $tipo, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('fechaHora: $fechaHora, ')
+          ..write('latitud: $latitud, ')
+          ..write('longitud: $longitud, ')
+          ..write('estado: $estado, ')
+          ..write('resolucion: $resolucion, ')
+          ..write('estadoSync: $estadoSync, ')
+          ..write('errorSync: $errorSync, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AjustesTable extends Ajustes with TableInfo<$AjustesTable, Ajuste> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -3589,6 +4306,7 @@ abstract class _$BaseLocal extends GeneratedDatabase {
   late final $CuotasTable cuotas = $CuotasTable(this);
   late final $AbonosTable abonos = $AbonosTable(this);
   late final $VisitasTable visitas = $VisitasTable(this);
+  late final $ProblemasTable problemas = $ProblemasTable(this);
   late final $AjustesTable ajustes = $AjustesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3601,6 +4319,7 @@ abstract class _$BaseLocal extends GeneratedDatabase {
     cuotas,
     abonos,
     visitas,
+    problemas,
     ajustes,
   ];
 }
@@ -5289,6 +6008,348 @@ typedef $$VisitasTableProcessedTableManager =
       Visita,
       PrefetchHooks Function()
     >;
+typedef $$ProblemasTableCreateCompanionBuilder = ProblemasCompanion Function({
+  required String id,
+  required String clienteId,
+  Value<String?> creditoId,
+  required String tipo,
+  required String descripcion,
+  required DateTime fechaHora,
+  Value<double?> latitud,
+  Value<double?> longitud,
+  Value<String> estado,
+  Value<String?> resolucion,
+  required EstadoSync estadoSync,
+  Value<String?> errorSync,
+  Value<int> rowid,
+});
+typedef $$ProblemasTableUpdateCompanionBuilder = ProblemasCompanion Function({
+  Value<String> id,
+  Value<String> clienteId,
+  Value<String?> creditoId,
+  Value<String> tipo,
+  Value<String> descripcion,
+  Value<DateTime> fechaHora,
+  Value<double?> latitud,
+  Value<double?> longitud,
+  Value<String> estado,
+  Value<String?> resolucion,
+  Value<EstadoSync> estadoSync,
+  Value<String?> errorSync,
+  Value<int> rowid,
+});
+
+class $$ProblemasTableFilterComposer
+    extends Composer<_$BaseLocal, $ProblemasTable> {
+  $$ProblemasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clienteId => $composableBuilder(
+    column: $table.clienteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get creditoId => $composableBuilder(
+    column: $table.creditoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fechaHora => $composableBuilder(
+    column: $table.fechaHora,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitud => $composableBuilder(
+    column: $table.latitud,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitud => $composableBuilder(
+    column: $table.longitud,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolucion => $composableBuilder(
+    column: $table.resolucion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<EstadoSync, EstadoSync, int> get estadoSync =>
+      $composableBuilder(
+        column: $table.estadoSync,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get errorSync => $composableBuilder(
+    column: $table.errorSync,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProblemasTableOrderingComposer
+    extends Composer<_$BaseLocal, $ProblemasTable> {
+  $$ProblemasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clienteId => $composableBuilder(
+    column: $table.clienteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get creditoId => $composableBuilder(
+    column: $table.creditoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fechaHora => $composableBuilder(
+    column: $table.fechaHora,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitud => $composableBuilder(
+    column: $table.latitud,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitud => $composableBuilder(
+    column: $table.longitud,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolucion => $composableBuilder(
+    column: $table.resolucion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get estadoSync => $composableBuilder(
+    column: $table.estadoSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorSync => $composableBuilder(
+    column: $table.errorSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProblemasTableAnnotationComposer
+    extends Composer<_$BaseLocal, $ProblemasTable> {
+  $$ProblemasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clienteId =>
+      $composableBuilder(column: $table.clienteId, builder: (column) => column);
+
+  GeneratedColumn<String> get creditoId =>
+      $composableBuilder(column: $table.creditoId, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get fechaHora =>
+      $composableBuilder(column: $table.fechaHora, builder: (column) => column);
+
+  GeneratedColumn<double> get latitud =>
+      $composableBuilder(column: $table.latitud, builder: (column) => column);
+
+  GeneratedColumn<double> get longitud =>
+      $composableBuilder(column: $table.longitud, builder: (column) => column);
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<String> get resolucion => $composableBuilder(
+    column: $table.resolucion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<EstadoSync, int> get estadoSync =>
+      $composableBuilder(
+        column: $table.estadoSync,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get errorSync =>
+      $composableBuilder(column: $table.errorSync, builder: (column) => column);
+}
+
+class $$ProblemasTableTableManager
+    extends
+        RootTableManager<
+          _$BaseLocal,
+          $ProblemasTable,
+          Problema,
+          $$ProblemasTableFilterComposer,
+          $$ProblemasTableOrderingComposer,
+          $$ProblemasTableAnnotationComposer,
+          $$ProblemasTableCreateCompanionBuilder,
+          $$ProblemasTableUpdateCompanionBuilder,
+          (Problema, BaseReferences<_$BaseLocal, $ProblemasTable, Problema>),
+          Problema,
+          PrefetchHooks Function()
+        > {
+  $$ProblemasTableTableManager(_$BaseLocal db, $ProblemasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProblemasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProblemasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProblemasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> clienteId = const Value.absent(),
+                Value<String?> creditoId = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String> descripcion = const Value.absent(),
+                Value<DateTime> fechaHora = const Value.absent(),
+                Value<double?> latitud = const Value.absent(),
+                Value<double?> longitud = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<String?> resolucion = const Value.absent(),
+                Value<EstadoSync> estadoSync = const Value.absent(),
+                Value<String?> errorSync = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProblemasCompanion(
+                id: id,
+                clienteId: clienteId,
+                creditoId: creditoId,
+                tipo: tipo,
+                descripcion: descripcion,
+                fechaHora: fechaHora,
+                latitud: latitud,
+                longitud: longitud,
+                estado: estado,
+                resolucion: resolucion,
+                estadoSync: estadoSync,
+                errorSync: errorSync,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String clienteId,
+                Value<String?> creditoId = const Value.absent(),
+                required String tipo,
+                required String descripcion,
+                required DateTime fechaHora,
+                Value<double?> latitud = const Value.absent(),
+                Value<double?> longitud = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<String?> resolucion = const Value.absent(),
+                required EstadoSync estadoSync,
+                Value<String?> errorSync = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProblemasCompanion.insert(
+                id: id,
+                clienteId: clienteId,
+                creditoId: creditoId,
+                tipo: tipo,
+                descripcion: descripcion,
+                fechaHora: fechaHora,
+                latitud: latitud,
+                longitud: longitud,
+                estado: estado,
+                resolucion: resolucion,
+                estadoSync: estadoSync,
+                errorSync: errorSync,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProblemasTable, Problema>(table),
+                  BaseReferences<_$BaseLocal, $ProblemasTable, Problema>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProblemasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseLocal,
+      $ProblemasTable,
+      Problema,
+      $$ProblemasTableFilterComposer,
+      $$ProblemasTableOrderingComposer,
+      $$ProblemasTableAnnotationComposer,
+      $$ProblemasTableCreateCompanionBuilder,
+      $$ProblemasTableUpdateCompanionBuilder,
+      (Problema, BaseReferences<_$BaseLocal, $ProblemasTable, Problema>),
+      Problema,
+      PrefetchHooks Function()
+    >;
 typedef $$AjustesTableCreateCompanionBuilder = AjustesCompanion Function({
   required String clave,
   required String valor,
@@ -5444,6 +6505,8 @@ class $BaseLocalManager {
       $$AbonosTableTableManager(_db, _db.abonos);
   $$VisitasTableTableManager get visitas =>
       $$VisitasTableTableManager(_db, _db.visitas);
+  $$ProblemasTableTableManager get problemas =>
+      $$ProblemasTableTableManager(_db, _db.problemas);
   $$AjustesTableTableManager get ajustes =>
       $$AjustesTableTableManager(_db, _db.ajustes);
 }

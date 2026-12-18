@@ -18,16 +18,29 @@ const servidorPorDefecto = String.fromEnvironment('API_URL', defaultValue: 'http
 /// En la versión publicada el cobrador no ve ni cambia la dirección del servidor.
 const servidorFijo = kReleaseMode;
 
+/// Roles que pueden usar la app: el cobrador en la ruta y el administrador como supervisor.
+const rolCobrador = 'COBRADOR';
+const rolSupervisor = 'ADMINISTRADOR';
+
 class Sesion {
-  const Sesion({required this.servidor, required this.token, required this.nombre, required this.usuario});
+  const Sesion({required this.servidor, required this.token, required this.nombre, required this.usuario, this.rol = rolCobrador});
   final String servidor;
   final String token;
   final String nombre;
   final String usuario;
+  final String rol;
 
-  Map<String, dynamic> toJson() => {'servidor': servidor, 'token': token, 'nombre': nombre, 'usuario': usuario};
-  factory Sesion.fromJson(Map<String, dynamic> j) =>
-      Sesion(servidor: j['servidor'] as String, token: j['token'] as String, nombre: j['nombre'] as String, usuario: j['usuario'] as String);
+  bool get esSupervisor => rol == rolSupervisor;
+
+  Map<String, dynamic> toJson() => {'servidor': servidor, 'token': token, 'nombre': nombre, 'usuario': usuario, 'rol': rol};
+  // Las sesiones guardadas antes de existir el rol eran todas de cobrador.
+  factory Sesion.fromJson(Map<String, dynamic> j) => Sesion(
+        servidor: j['servidor'] as String,
+        token: j['token'] as String,
+        nombre: j['nombre'] as String,
+        usuario: j['usuario'] as String,
+        rol: j['rol'] as String? ?? rolCobrador,
+      );
 }
 
 final almacenSeguroProvider = Provider((_) => const FlutterSecureStorage());
@@ -62,9 +75,10 @@ class SesionNotifier extends AsyncNotifier<Sesion?> {
     }
     final r = await ApiCobro(servidor: servidor).login(usuario, clave);
     final u = r['usuario'] as Map<String, dynamic>;
-    if (u['rol'] != 'COBRADOR') throw ErrorConexion('Esta app es solo para cobradores');
+    final rol = u['rol'] as String;
+    if (rol != rolCobrador && rol != rolSupervisor) throw ErrorConexion('Esta app es para cobradores y el administrador');
     final anterior = state.value;
-    final sesion = Sesion(servidor: servidor, token: r['accessToken'] as String, nombre: u['nombre'] as String, usuario: usuario);
+    final sesion = Sesion(servidor: servidor, token: r['accessToken'] as String, nombre: u['nombre'] as String, usuario: usuario, rol: rol);
     // Si entra otro cobrador en el mismo teléfono, se descarta la cartera anterior.
     if (anterior != null && anterior.usuario != usuario) {
       await (await ref.read(baseLocalProvider.future)).vaciar();
@@ -98,8 +112,15 @@ final ultimoServidorProvider = FutureProvider<String>((ref) async =>
 
 final sincronizadorProvider = FutureProvider<Sincronizador?>((ref) async {
   final sesion = ref.watch(sesionProvider).value;
-  if (sesion == null) return null;
+  // El supervisor trabaja en línea: no tiene ruta que bajar.
+  if (sesion == null || sesion.esSupervisor) return null;
   return Sincronizador(await ref.watch(repositorioProvider.future), ApiCobro(servidor: sesion.servidor, token: sesion.token));
+});
+
+/// API con la sesión actual, para las pantallas que trabajan en línea (supervisor).
+final apiProvider = Provider<ApiCobro?>((ref) {
+  final sesion = ref.watch(sesionProvider).value;
+  return sesion == null ? null : ApiCobro(servidor: sesion.servidor, token: sesion.token);
 });
 
 final carteraProvider = StreamProvider<List<CreditoVista>>((ref) async* {

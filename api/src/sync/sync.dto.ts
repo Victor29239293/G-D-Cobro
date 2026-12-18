@@ -7,6 +7,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { RegistrarAbonoDto, RegistrarVisitaDto } from '../abonos/abonos.dto.js';
+import { ReportarProblemaDto } from '../problemas/problemas.dto.js';
 
 export class BajadaDto {
   /** Hora del servidor de la última bajada; sin ella se descarga toda la ruta */
@@ -25,4 +26,11 @@ export class SubidaDto {
   @ValidateNested({ each: true })
   @Type(() => RegistrarVisitaDto)
   visitas: RegistrarVisitaDto[] = [];
+
+  /** Opcional: las versiones anteriores de la app no lo envían. */
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => ReportarProblemaDto)
+  problemas: ReportarProblemaDto[] = [];
 }

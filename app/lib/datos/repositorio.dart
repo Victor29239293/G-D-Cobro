@@ -68,11 +68,18 @@ class Repositorio {
 
   Stream<int> observarCantidadPendientes() {
     final q = db.customSelect(
-      'SELECT (SELECT COUNT(*) FROM abonos WHERE estado_sync = 0) + (SELECT COUNT(*) FROM visitas WHERE estado_sync = 0) AS n',
-      readsFrom: {db.abonos, db.visitas},
+      'SELECT (SELECT COUNT(*) FROM abonos WHERE estado_sync = 0) + (SELECT COUNT(*) FROM visitas WHERE estado_sync = 0)'
+      ' + (SELECT COUNT(*) FROM problemas WHERE estado_sync = 0) AS n',
+      readsFrom: {db.abonos, db.visitas, db.problemas},
     );
     return q.watchSingle().map((r) => r.read<int>('n'));
   }
+
+  /// Problemas reportados sobre un cliente, el más reciente primero.
+  Stream<List<Problema>> observarProblemas(String clienteId) => (db.select(db.problemas)
+        ..where((p) => p.clienteId.equals(clienteId))
+        ..orderBy([(p) => OrderingTerm.desc(p.fechaHora)]))
+      .watch();
 
   /// Abonos y visitas de este teléfono en un día (para el resumen).
   Future<({List<Abono> abonos, List<Visita> visitas})> delDia(DateTime dia) async {
@@ -157,6 +164,26 @@ class Repositorio {
             estadoSync: EstadoSync.pendiente,
           ));
 
+  Future<void> reportarProblema({
+    required String clienteId,
+    String? creditoId,
+    required String tipo,
+    required String descripcion,
+    double? latitud,
+    double? longitud,
+  }) =>
+      db.into(db.problemas).insert(ProblemasCompanion.insert(
+            id: _uuid.v4(),
+            clienteId: clienteId,
+            creditoId: Value(creditoId),
+            tipo: tipo,
+            descripcion: descripcion,
+            fechaHora: DateTime.now().toUtc(),
+            latitud: Value(latitud),
+            longitud: Value(longitud),
+            estadoSync: EstadoSync.pendiente,
+          ));
+
   // ---------------- Sincronización ----------------
 
   Future<Map<String, dynamic>> paqueteSubida() async {
@@ -165,6 +192,7 @@ class Repositorio {
           ..orderBy([(a) => OrderingTerm.asc(a.fechaHora)]))
         .get();
     final visitas = await (db.select(db.visitas)..where((v) => v.estadoSync.equalsValue(EstadoSync.pendiente))).get();
+    final problemas = await (db.select(db.problemas)..where((p) => p.estadoSync.equalsValue(EstadoSync.pendiente))).get();
     return {
       'abonos': [
         for (final a in abonos)
@@ -196,6 +224,19 @@ class Repositorio {
             if (v.abonoId != null) 'abonoId': v.abonoId,
           }
       ],
+      'problemas': [
+        for (final p in problemas)
+          {
+            'id': p.id,
+            'clienteId': p.clienteId,
+            if (p.creditoId != null) 'creditoId': p.creditoId,
+            'tipo': p.tipo,
+            'descripcion': p.descripcion,
+            'fechaHora': p.fechaHora.toUtc().toIso8601String(),
+            if (p.latitud != null) 'latitud': p.latitud,
+            if (p.longitud != null) 'longitud': p.longitud,
+          }
+      ],
     };
   }
 
@@ -212,6 +253,9 @@ class Repositorio {
           if (tabla == db.abonos) {
             await (db.update(db.abonos)..where((a) => a.id.equals(item['id'] as String)))
                 .write(AbonosCompanion(estadoSync: Value(estado), errorSync: Value(item['error'] as String?)));
+          } else if (tabla == db.problemas) {
+            await (db.update(db.problemas)..where((p) => p.id.equals(item['id'] as String)))
+                .write(ProblemasCompanion(estadoSync: Value(estado), errorSync: Value(item['error'] as String?)));
           } else {
             await (db.update(db.visitas)..where((v) => v.id.equals(item['id'] as String)))
                 .write(VisitasCompanion(estadoSync: Value(estado), errorSync: Value(item['error'] as String?)));
@@ -221,6 +265,7 @@ class Repositorio {
 
       await marcar(db.abonos, r['abonos'] as List);
       await marcar(db.visitas, r['visitas'] as List);
+      await marcar(db.problemas, r['problemas'] as List? ?? const []);
       for (final c in (r['creditos'] as List).cast<Map<String, dynamic>>()) {
         await _guardarCredito(c);
       }
@@ -237,6 +282,7 @@ class Repositorio {
         await db.delete(db.creditos).go();
         await db.delete(db.cuotas).go();
         await (db.delete(db.abonos)..where((a) => a.estadoSync.equalsValue(EstadoSync.sincronizado))).go();
+        await (db.delete(db.problemas)..where((p) => p.estadoSync.equalsValue(EstadoSync.sincronizado))).go();
       }
       final cobrador = b['cobrador'] as Map<String, dynamic>?;
       if (cobrador != null) {
@@ -283,6 +329,21 @@ class Repositorio {
               numeroRecibo: a['numeroRecibo'] as String,
               observacion: Value(a['observacion'] as String?),
               anulado: Value(a['estado'] == 'ANULADO'),
+              estadoSync: EstadoSync.sincronizado,
+            ));
+      }
+      for (final p in (b['problemas'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        await db.into(db.problemas).insertOnConflictUpdate(ProblemasCompanion.insert(
+              id: p['id'] as String,
+              clienteId: p['clienteId'] as String,
+              creditoId: Value(p['creditoId'] as String?),
+              tipo: p['tipo'] as String,
+              descripcion: p['descripcion'] as String,
+              fechaHora: DateTime.parse(p['fechaHora'] as String),
+              latitud: Value(_numero(p['latitud'])),
+              longitud: Value(_numero(p['longitud'])),
+              estado: Value(p['estado'] as String),
+              resolucion: Value(p['resolucion'] as String?),
               estadoSync: EstadoSync.sincronizado,
             ));
       }

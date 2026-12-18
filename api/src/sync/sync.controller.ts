@@ -8,6 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { AbonosModule } from '../abonos/abonos.module.js';
+import { ProblemasModule } from '../problemas/problemas.controller.js';
 import {
   Roles,
   UsuarioActual,
@@ -34,7 +35,7 @@ export class SyncController {
 }
 
 @Module({
-  imports: [AbonosModule],
+  imports: [AbonosModule, ProblemasModule],
   controllers: [SyncController],
   providers: [SyncService],
 })

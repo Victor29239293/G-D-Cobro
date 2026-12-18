@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../datos/api.dart';
+import '../estado/proveedores.dart';
 
 final formatoFecha = DateFormat('d MMM yyyy', 'es_EC');
 final formatoHora = DateFormat('d MMM, HH:mm', 'es_EC');
@@ -38,6 +40,15 @@ void aviso(BuildContext context, String texto, {bool error = false}) {
       content: Text(texto, style: error ? TextStyle(color: colores.onError) : null),
       backgroundColor: error ? colores.error : null,
     ));
+}
+
+/// Sincroniza y avisa el resultado. En silencio solo avisa lo rechazado.
+Future<void> sincronizarConAviso(BuildContext context, WidgetRef ref, {bool silencioso = false}) async {
+  final r = await ref.read(sincronizacionProvider.notifier).sincronizar();
+  if (!context.mounted || r == null) return;
+  if (!r.ok && !silencioso) aviso(context, 'No se pudo sincronizar: ${r.error}', error: true);
+  if (r.ok && !silencioso) aviso(context, r.subidos > 0 ? 'Sincronizado: ${r.subidos} registros subidos' : 'Ruta actualizada');
+  if (r.rechazados > 0) aviso(context, '${r.rechazados} registros fueron rechazados por el servidor. Revise el resumen del día.', error: true);
 }
 
 /// Bloquea la pantalla mientras se guarda, para que un segundo toque no duplique el registro.

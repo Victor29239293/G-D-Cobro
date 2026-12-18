@@ -4,6 +4,7 @@ import 'package:gd_cobro/datos/base_local.dart';
 import 'package:gd_cobro/datos/repositorio.dart';
 import 'package:gd_cobro/dominio/lista_del_dia.dart';
 import 'package:gd_cobro/dominio/reglas.dart';
+import 'package:gd_cobro/pantallas/cartilla_digital.dart';
 
 Map<String, dynamic> credito(String id, String clienteId, {String saldo = '480', List<int> pagadas = const []}) => {
       'id': id,
@@ -144,6 +145,54 @@ void main() {
     // al buscar se ve a todos, aunque sea día de repaso
     lista = listaDelDia(cartera: await repo.cartera(), hoy: miercoles, diasCobro: [1, 2], diasRepaso: [3], busqueda: 'bravo');
     expect(lista, hasLength(1));
+  });
+
+  test('resumen por sector: en orden de recorrido, con lo que falta y lo cobrado hoy', () async {
+    final lunes = DateTime.utc(2026, 12, 7);
+    await repo.registrarAbono(creditoId: 'ca', monto: 1000, ahora: DateTime.utc(2026, 12, 7, 15));
+    final lista = listaDelDia(cartera: await repo.cartera(), hoy: lunes, diasCobro: [1, 2], diasRepaso: [3]);
+    final sectores = resumenPorSector(lista);
+    expect(sectores.map((s) => s.nombre), ['Sector A', 'Sector B']);
+    final b = sectores.last;
+    expect((b.total, b.pagaron, b.porCobrar, b.cobradoHoy, b.terminado), (1, 1, 0, 1000, true));
+    expect(lista.firstWhere((i) => i.sectorId == 's2').pagoHoy, isTrue);
+  });
+
+  test('cartilla digital: el saldo de cada renglón cuadra con el saldo actual', () async {
+    // cb: 480 en cuotas, saldo 440 sin abonos cargados (40 pagados en papel)
+    await repo.registrarAbono(creditoId: 'cb', monto: 1000, ahora: DateTime.utc(2026, 12, 7, 15));
+    await repo.registrarAbono(creditoId: 'cb', monto: 2000, ahora: DateTime.utc(2026, 12, 8, 15));
+    final v = (await repo.cartera()).firstWhere((c) => c.credito.id == 'cb');
+    final filas = filasCartilla(v);
+    expect(filas.map((f) => (f.fecha == null, f.abono, f.saldo)), [(true, 4000, 44000), (false, 1000, 43000), (false, 2000, 41000)]);
+    expect(filas.last.saldo, v.credito.saldo);
+  });
+
+  test('un problema se reporta sin señal, se sube y trae la respuesta del supervisor', () async {
+    await repo.reportarProblema(clienteId: 'a', creditoId: 'ca', tipo: 'NO_UBICADO', descripcion: 'Casa cerrada');
+    final paquete = await repo.paqueteSubida();
+    final enviado = (paquete['problemas'] as List).single as Map<String, dynamic>;
+    expect((enviado['tipo'], enviado['clienteId']), ('NO_UBICADO', 'a'));
+
+    await repo.aplicarRespuestaSubida({
+      'abonos': [],
+      'visitas': [],
+      'problemas': [
+        {'id': enviado['id'], 'estado': 'APLICADO'}
+      ],
+      'creditos': [],
+    });
+    expect((await repo.paqueteSubida())['problemas'], isEmpty);
+
+    final b = bajada()
+      ..['clientes'] = []
+      ..['creditos'] = []
+      ..['problemas'] = [
+        {...enviado, 'estado': 'RESUELTO', 'resolucion': 'Se mudó a la Calle 12', 'latitud': null, 'longitud': null}
+      ];
+    await repo.guardarBajada(b, completa: false);
+    final p = (await repo.observarProblemas('a').first).single;
+    expect((p.estado, p.resolucion), ('RESUELTO', 'Se mudó a la Calle 12'));
   });
 
   test('un crédito cancelado en el servidor desaparece de la ruta', () async {

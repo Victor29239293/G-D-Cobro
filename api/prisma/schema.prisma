@@ -60,6 +60,22 @@ enum ResultadoVisita {
   OTRO
 }
 
+/// Problema que el cobrador encuentra en la ruta y el supervisor atiende.
+enum TipoProblema {
+  NO_UBICADO
+  SE_MUDO
+  NO_QUIERE_PAGAR
+  RECLAMO_SALDO
+  ARTICULO_DANADO
+  OTRO
+}
+
+enum EstadoProblema {
+  ABIERTO
+  EN_PROCESO
+  RESUELTO
+}
+
 model Usuario {
   id            String         @id @default(uuid()) @db.Uuid
   nombre        String
@@ -72,11 +88,12 @@ model Usuario {
   /// Sube al cambiar la clave o el estado; los tokens con otra versión dejan de valer.
   versionSesion Int            @default(0) @map("version_sesion")
 
-  cobrador        Cobrador?
-  abonosAnulados  Abono[]       @relation("AbonoAnuladoPor")
-  creditosCreados Credito[]     @relation("CreditoCreadoPor")
-  auditorias      Auditoria[]
-  entregaCajas    EntregaCaja[]
+  cobrador           Cobrador?
+  abonosAnulados     Abono[]       @relation("AbonoAnuladoPor")
+  creditosCreados    Credito[]     @relation("CreditoCreadoPor")
+  auditorias         Auditoria[]
+  entregaCajas       EntregaCaja[]
+  problemasAtendidos Problema[]    @relation("ProblemaAtendidoPor")
 
   @@map("usuario")
 }
@@ -94,12 +111,13 @@ model Cobrador {
   creadoEn      DateTime @default(now()) @map("creado_en")
   actualizadoEn DateTime @updatedAt @map("actualizado_en")
 
-  usuario  Usuario       @relation(fields: [usuarioId], references: [id])
-  ruta     Ruta?         @relation(fields: [rutaId], references: [id])
-  creditos Credito[]
-  abonos   Abono[]
-  visitas  Visita[]
-  entregas EntregaCaja[]
+  usuario   Usuario       @relation(fields: [usuarioId], references: [id])
+  ruta      Ruta?         @relation(fields: [rutaId], references: [id])
+  creditos  Credito[]
+  abonos    Abono[]
+  visitas   Visita[]
+  entregas  EntregaCaja[]
+  problemas Problema[]
 
   @@map("cobrador")
 }
@@ -150,9 +168,10 @@ model Cliente {
   creadoEn      DateTime       @default(now()) @map("creado_en")
   actualizadoEn DateTime       @updatedAt @map("actualizado_en")
 
-  sector   Sector    @relation(fields: [sectorId], references: [id])
-  creditos Credito[]
-  visitas  Visita[]
+  sector    Sector     @relation(fields: [sectorId], references: [id])
+  creditos  Credito[]
+  visitas   Visita[]
+  problemas Problema[]
 
   @@index([sectorId])
   @@index([apellidos, nombres])
@@ -202,6 +221,7 @@ model Credito {
   cuotas    Cuota[]
   abonos    Abono[]
   visitas   Visita[]
+  problemas Problema[]
 
   @@index([clienteId])
   @@index([estado])
@@ -338,4 +358,32 @@ model EntregaCaja {
 
   @@unique([cobradorId, fecha])
   @@map("entrega_caja")
+}
+
+/// Reporte del cobrador (creado en el teléfono, puede llegar días después) y su atención.
+model Problema {
+  id            String         @id @db.Uuid // generado en el teléfono
+  clienteId     String         @map("cliente_id") @db.Uuid
+  creditoId     String?        @map("credito_id") @db.Uuid
+  cobradorId    String         @map("cobrador_id") @db.Uuid
+  tipo          TipoProblema
+  descripcion   String
+  fechaHora     DateTime       @map("fecha_hora")
+  recibidoEn    DateTime       @default(now()) @map("recibido_en")
+  latitud       Decimal?       @db.Decimal(9, 6)
+  longitud      Decimal?       @db.Decimal(9, 6)
+  estado        EstadoProblema @default(ABIERTO)
+  atendidoPorId String?        @map("atendido_por_id") @db.Uuid
+  resolucion    String?
+  resueltoEn    DateTime?      @map("resuelto_en")
+  actualizadoEn DateTime       @updatedAt @map("actualizado_en")
+
+  cliente     Cliente  @relation(fields: [clienteId], references: [id])
+  credito     Credito? @relation(fields: [creditoId], references: [id])
+  cobrador    Cobrador @relation(fields: [cobradorId], references: [id])
+  atendidoPor Usuario? @relation("ProblemaAtendidoPor", fields: [atendidoPorId], references: [id])
+
+  @@index([estado, fechaHora])
+  @@index([clienteId])
+  @@map("problema")
 }

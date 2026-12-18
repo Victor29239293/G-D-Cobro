@@ -11,6 +11,7 @@ import { ClientesModule } from './clientes/clientes.module.js';
 import { AuditoriaModule } from './comun/auditoria.service.js';
 import { CreditosModule } from './creditos/creditos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProblemasModule } from './problemas/problemas.controller.js';
 import { RutasModule } from './rutas/rutas.module.js';
 import { SyncModule } from './sync/sync.controller.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
@@ -30,6 +31,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     SyncModule,
     CajaModule,
     ImportacionModule,
+    ProblemasModule,
     ConsultasModule,
   ],
   controllers: [AppController],

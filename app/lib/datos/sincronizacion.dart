@@ -24,7 +24,7 @@ class Sincronizador {
       var subidos = 0;
       var rechazados = 0;
       final paquete = await repo.paqueteSubida();
-      if ((paquete['abonos'] as List).isNotEmpty || (paquete['visitas'] as List).isNotEmpty) {
+      if (['abonos', 'visitas', 'problemas'].any((k) => (paquete[k] as List).isNotEmpty)) {
         final r = await repo.aplicarRespuestaSubida(await api.subida(paquete));
         subidos = r.aplicados;
         rechazados = r.rechazados;

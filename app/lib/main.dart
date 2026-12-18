@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'estado/proveedores.dart';
 import 'pantallas/inicio.dart';
 import 'pantallas/login.dart';
+import 'pantallas/supervisor.dart';
 import 'pantallas/tema.dart';
 
 Future<void> main() async {
@@ -28,7 +29,11 @@ class AppCobro extends ConsumerWidget {
       theme: temaApp(Brightness.light),
       darkTheme: temaApp(Brightness.dark),
       home: sesion.when(
-        data: (s) => s == null ? const LoginPantalla() : const InicioPantalla(),
+        data: (s) => s == null
+            ? const LoginPantalla()
+            : s.esSupervisor
+                ? const SupervisorPantalla()
+                : const InicioPantalla(),
         loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
       ),

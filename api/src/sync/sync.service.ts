@@ -3,6 +3,7 @@ import { AbonosService } from '../abonos/abonos.service.js';
 import type { UsuarioSesion } from '../auth/decoradores.js';
 import { ambitoClientes } from '../comun/ambito.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ProblemasService } from '../problemas/problemas.service.js';
 import { SubidaDto } from './sync.dto.js';
 
 const DIAS_HISTORIAL_ABONOS = 90;
@@ -18,6 +19,7 @@ export class SyncService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly abonos: AbonosService,
+    private readonly problemas: ProblemasService,
   ) {}
 
   /**
@@ -33,40 +35,48 @@ export class SyncService {
       Date.now() - DIAS_HISTORIAL_ABONOS * 24 * 60 * 60 * 1000,
     );
 
-    const [cobrador, ruta, sectores, listaClientes, creditos, abonos] =
-      await Promise.all([
-        this.prisma.cobrador.findUnique({
-          where: { id: usuario.cobradorId },
-          select: { id: true, prefijoRecibo: true, ultimoRecibo: true },
-        }),
-        this.prisma.ruta.findUnique({
-          where: { id: usuario.rutaId ?? undefined },
-        }),
-        this.prisma.sector.findMany({
-          where: { rutaId: usuario.rutaId ?? undefined, ...cambio },
-          orderBy: { orden: 'asc' },
-        }),
-        this.prisma.cliente.findMany({ where: { ...clientes, ...cambio } }),
-        this.prisma.credito.findMany({
-          where: {
-            cliente: clientes,
-            ...(desde ? cambio : { estado: { in: ['VIGENTE', 'EN_MORA'] } }),
-          },
-          include: {
-            detalles: { include: { articulo: true } },
-            cuotas: { orderBy: { numero: 'asc' } },
-          },
-        }),
-        this.prisma.abono.findMany({
-          where: {
-            credito: { cliente: clientes },
-            ...(desde
-              ? cambio
-              : { fechaHora: { gte: desdeAbonos }, estado: 'REGISTRADO' }),
-          },
-          orderBy: { fechaHora: 'asc' },
-        }),
-      ]);
+    const [
+      cobrador,
+      ruta,
+      sectores,
+      listaClientes,
+      creditos,
+      abonos,
+      problemas,
+    ] = await Promise.all([
+      this.prisma.cobrador.findUnique({
+        where: { id: usuario.cobradorId },
+        select: { id: true, prefijoRecibo: true, ultimoRecibo: true },
+      }),
+      this.prisma.ruta.findUnique({
+        where: { id: usuario.rutaId ?? undefined },
+      }),
+      this.prisma.sector.findMany({
+        where: { rutaId: usuario.rutaId ?? undefined, ...cambio },
+        orderBy: { orden: 'asc' },
+      }),
+      this.prisma.cliente.findMany({ where: { ...clientes, ...cambio } }),
+      this.prisma.credito.findMany({
+        where: {
+          cliente: clientes,
+          ...(desde ? cambio : { estado: { in: ['VIGENTE', 'EN_MORA'] } }),
+        },
+        include: {
+          detalles: { include: { articulo: true } },
+          cuotas: { orderBy: { numero: 'asc' } },
+        },
+      }),
+      this.prisma.abono.findMany({
+        where: {
+          credito: { cliente: clientes },
+          ...(desde
+            ? cambio
+            : { fechaHora: { gte: desdeAbonos }, estado: 'REGISTRADO' }),
+        },
+        orderBy: { fechaHora: 'asc' },
+      }),
+      this.problemas.paraRuta(usuario, desde ? new Date(desde) : undefined),
+    ]);
     return {
       servidorHora: servidorHora.toISOString(),
       cobrador,
@@ -75,6 +85,7 @@ export class SyncService {
       clientes: listaClientes,
       creditos,
       abonos,
+      problemas,
     };
   }
 
@@ -97,6 +108,14 @@ export class SyncService {
         ),
       );
     }
+    const problemas: ResultadoItem[] = [];
+    for (const problema of dto.problemas) {
+      problemas.push(
+        await this.procesar(problema.id, () =>
+          this.problemas.reportar(problema, usuario),
+        ),
+      );
+    }
     const ids = [...new Set(dto.abonos.map((a) => a.creditoId))];
     const creditos = await this.prisma.credito.findMany({
       where: { id: { in: ids } },
@@ -106,6 +125,7 @@ export class SyncService {
       servidorHora: new Date().toISOString(),
       abonos,
       visitas,
+      problemas,
       creditos,
     };
   }

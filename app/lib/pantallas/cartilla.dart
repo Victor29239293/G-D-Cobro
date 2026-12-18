@@ -7,7 +7,9 @@ import '../datos/base_local.dart';
 import '../datos/repositorio.dart';
 import '../dominio/reglas.dart';
 import '../estado/proveedores.dart';
+import 'cartilla_digital.dart';
 import 'comun.dart';
+import 'problemas.dart';
 import 'recibo.dart';
 import 'tema.dart';
 
@@ -42,6 +44,18 @@ class CartillaPantalla extends ConsumerWidget {
           Text('${v.cliente.nombres} ${v.cliente.apellidos}', overflow: TextOverflow.ellipsis),
           Text('Crédito N.º ${v.credito.numero}', style: estilo.bodySmall!.copyWith(color: colores.onSurfaceVariant)),
         ]),
+        actions: [
+          IconButton(
+            tooltip: 'Reportar problema',
+            icon: const Icon(Icons.report_problem_outlined),
+            onPressed: () => reportarProblema(context, ref, v),
+          ),
+          IconButton(
+            tooltip: 'Enviar cartilla al cliente',
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CartillaDigitalPantalla(vista: v))),
+          ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -120,6 +134,7 @@ class CartillaPantalla extends ConsumerWidget {
                 ),
             ]),
           ),
+          ProblemasDelCliente(clienteId: v.cliente.id),
           _Titulo('Abonos'),
           if (v.abonos.isEmpty)
             Text('Todavía no tiene abonos.', style: estilo.bodyMedium!.copyWith(color: colores.onSurfaceVariant))
